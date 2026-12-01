@@ -345,7 +345,7 @@ OP_ENDIF
 退款 witness：<甲的签名> <空> <脚本>     nLockTime ≥ 退款时间，nSequence = 0xfffffffe
 ```
 
-两把公钥是双方客户端为本单生成的专用密钥。甲用普通钱包向 P2WSH 地址转账即可完成锁款，领取和退款交易由客户端用专用密钥签名。退款时间是 UNIX 秒，Bitcoin 把不小于 5 亿的锁定值当作时间，与前 11 个区块时间戳的中位数比较。[BIP-65：OP\_CHECKLOCKTIMEVERIFY](https://bips.dev/65/) · [BIP-113：用中位时间比较锁定时间](https://bips.dev/113/) · [BIP-141 的 P2WSH 规则](https://bips.dev/141/#witness-program)
+两把公钥是双方客户端为本单生成的专用密钥。甲用普通钱包向 P2WSH 地址转账即可完成锁款，领取和退款交易由客户端用专用密钥签名。退款时间是 UNIX 秒，Bitcoin 把不小于 5 亿的锁定值当作时间，与前 11 个区块时间戳的中位数比较。[BIP-65：OP\_CHECKLOCKTIMEVERIFY](https://bips.dev/65/) · [BIP-113：用中位时间比较锁定时间](https://bips.dev/113/) · [BIP-141 的 P2WSH 规则](https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki#witness-program)
 
 ### 3.2 CKB 哈希锁
 
