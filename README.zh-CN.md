@@ -2,11 +2,11 @@
 
 [English](README.md) | 简体中文
 
+![一笔比特币付款入块，它的证明打开 CKB 上锁着的箱子，箱子交出资产](docs/images/banner.svg)
+
 在 Bitcoin 上付原生 BTC，由 CKB 合约交付资产。
 
 买家把 BTC 直接付给卖家。没有跨链，没有包装资产，中间也没有人托管这笔钱。CKB 上的一把 lock 核对这笔付款的 SPV 证明，然后把资产交给买家。证明任何人都可以提交，卖家不用再签名。
-
-![直付的示意图：卖家在 CKB 上锁单，买家在 Bitcoin 上付款并对订单 Cell 作出承诺，任何人凭 SPV 证明在 CKB 上交货。](docs/images/overview.zh-CN.svg)
 
 > **状态：PoC，只用于测试网，还没有代码。**
 
@@ -22,6 +22,8 @@
 这个仓库交付两把 lock 和一套 SDK，供钱包、市场和应用集成。它只带一个演示页，SDK 不依赖演示页。
 
 ## 一笔直付怎么进行
+
+![直付的示意图：卖家在 CKB 上锁单，买家在 Bitcoin 上付款并对订单 Cell 作出承诺，任何人凭 SPV 证明在 CKB 上交货。](docs/images/overview.zh-CN.svg)
 
 一单用 1 笔 Bitcoin 交易和 2 笔 CKB 交易。
 

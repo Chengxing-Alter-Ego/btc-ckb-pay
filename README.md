@@ -2,11 +2,11 @@
 
 English | [简体中文](README.zh-CN.md)
 
+![A bitcoin payment is mined; its proof opens a locked box on CKB, which hands out the asset](docs/images/banner.svg)
+
 Pay with native BTC on Bitcoin, and let a CKB contract deliver the asset.
 
 The buyer sends BTC straight to the seller. Nothing is bridged or wrapped, and nobody holds the money in between. A CKB lock then checks an SPV proof of that payment and hands the asset to the buyer. Anyone can submit the proof, and the seller does not have to sign again.
-
-![Diagram of a direct payment: the seller locks the order on CKB, the buyer pays on Bitcoin with a commitment to the order cell, and anyone delivers on CKB with the SPV proof.](docs/images/overview.svg)
 
 > **Status: proof of concept, testnet only, no code yet.**
 
@@ -22,6 +22,8 @@ Four uses, each of which works on its own:
 This repository delivers the two locks and an SDK for wallets, marketplaces and applications to integrate. It ships one demo page, and the SDK does not depend on it.
 
 ## How a direct payment works
+
+![Diagram of a direct payment: the seller locks the order on CKB, the buyer pays on Bitcoin with a commitment to the order cell, and anyone delivers on CKB with the SPV proof.](docs/images/overview.svg)
 
 One sale takes one Bitcoin transaction and two CKB transactions.
 
