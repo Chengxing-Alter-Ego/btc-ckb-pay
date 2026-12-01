@@ -6,6 +6,8 @@ Pay with native BTC on Bitcoin, and let a CKB contract deliver the asset.
 
 The buyer sends BTC straight to the seller. Nothing is bridged or wrapped, and nobody holds the money in between. A CKB lock then checks an SPV proof of that payment and hands the asset to the buyer. Anyone can submit the proof, and the seller does not have to sign again.
 
+![Diagram of a direct payment: the seller locks the order on CKB, the buyer pays on Bitcoin with a commitment to the order cell, and anyone delivers on CKB with the SPV proof.](docs/images/overview.svg)
+
 > **Status: proof of concept, testnet only, no code yet.**
 
 ## What it is for
@@ -24,7 +26,7 @@ This repository delivers the two locks and an SDK for wallets, marketplaces and 
 One sale takes one Bitcoin transaction and two CKB transactions.
 
 1. **Lock the order.** The seller signs one CKB transaction that puts the asset under the order lock. The terms are written into the lock: the seller's BTC receiving script, the price, the buyer's CKB lock, the seller's reclaim lock, the latest payment height, the required depth and the SPV instance.
-2. **Pay.** The buyer signs one Bitcoin transaction. It pays the seller's script and carries an `OP_RETURN` commitment to this exact order cell. One payment therefore settles one order only, and a payment made before the order existed cannot be reused.
+2. **Pay.** The buyer waits until the order cell has 24 CKB confirmations, then signs one Bitcoin transaction. It pays the seller's script and carries an `OP_RETURN` commitment to this exact order cell. One payment therefore settles one order only, and a payment made before the order existed cannot be reused. The wait matters because the commitment includes the hash of the CKB block that created the order cell: if that block is reorganised and the order comes back in another block, a payment already made cannot deliver, and the BTC is not returned.
 3. **Deliver.** Anyone sends one CKB transaction with the payment and its SPV proof. Neither the seller nor the buyer has to sign it. The order lock releases the asset to the buyer's lock and nowhere else.
 
 **Who is being paid.** The seller lists with a CKB address controlled by a Bitcoin wallet. The first version supports one kind of seller account: an OmniLock address owned by a Bitcoin key, used with a native SegWit (P2WPKH) Bitcoin address. Taproot and other address types are not supported yet. The buyer's client derives the BTC receiving script from that CKB identity and checks it against the order before paying, so the buyer does not have to trust an address pasted into a chat.
@@ -43,7 +45,7 @@ One sale takes one Bitcoin transaction and two CKB transactions.
 | SPV on CKB | Yes | No |
 | After paying, the buyer must | Make sure delivery lands on chain before the seller can first reclaim, by submitting the proof or having someone submit it. The seller can first reclaim when the earliest of the three conditions above is met. Before the buyer pays, the client shows the three conditions | Claim the asset within the time limit |
 | To be paid, the seller must | Do nothing; the BTC arrives directly | Claim the BTC with the secret within the time limit |
-| Can the BTC be refunded | No | Yes after the deadline, unless the seller has already claimed it with the secret |
+| Can the BTC be refunded | No | After the deadline the buyer can send a refund. A seller who knows the secret can still claim until that refund confirms, and whichever confirms first decides who gets the BTC |
 
 A third option, used only when needed: the buyer chooses the recipient at payment time by signing it into the Bitcoin transaction, and the order lock verifies that signature.
 
@@ -53,6 +55,10 @@ A third option, used only when needed: the buyer chooses the recipient at paymen
 - **A valid payment still needs its proof submitted in time.** Once any of the three reclaim conditions is met, delivery and reclaim race each other, and whichever confirms first takes effect. Only the fallback time is fixed in advance, so the client can show the conditions before paying but cannot give three exact times. The proof can be submitted as soon as an SPV client cell has seen the payment's own block height plus the depth, which can be well before the latest payment height; deliver right away. The seller cannot reclaim through the wait until a client cell has seen the latest payment height plus the depth and CKB's median time has then advanced by the whole waiting period. The client counts from the median time when such a cell first appears, not from the timestamp of any single client cell, and from then on shows the earlier of that deadline and the fallback time as the latest safe moment to deliver. Until the proof can be fetched, the page shows that it is waiting for the proof; once it can, the page says to deliver now. The fallback time and the stall condition are shown throughout. When SPV catches up with the payment only shortly before the fallback time, that window ends at the fallback time. Anyone can submit the proof.
 - **The buyer depends on SPV staying alive.** If the SPV client stops updating for the period agreed in the order, three days in the example, the seller can reclaim the asset and the BTC is not returned. The client checks that SPV is updating before paying. The order also carries a far-off fallback time after which the seller can reclaim regardless.
 - **With a hash lock, both sides must act on time.** Once the secret is public, a side that waits too long can lose out. The two refund times are each judged by their own chain's median time, so the gap between them is a planning margin and not a guaranteed window. A recovery bundle cannot prove the secret was never revealed: the client records that the secret may be public before it broadcasts the claim, and shows the state as unknown when a bundle without that record is imported. A device that has not broadcast says only that, never that the secret is still private, because another device may have imported the bundle. The seller's client stores the secret as soon as it has seen and verified it.
+
+## Design
+
+The detailed design is in [docs/design.zh-CN.md](docs/design.zh-CN.md): order terms, the rules for each transaction, the checks a client runs before paying, and the test cases. It is in Chinese for now; an English version will follow once the rules settle.
 
 ## Progress
 
@@ -64,7 +70,7 @@ A third option, used only when needed: the buyer chooses the recipient at paymen
 | Hash lock | Not started |
 | Recipient chosen at payment time | As needed |
 
-Work here starts after `btc-mining-pool-race` has run a round on testnet.
+Work here starts after [`btc-mining-pool-race`](https://github.com/EthanYuan/btc-mining-pool-race) has run a round on testnet.
 
 ## Planned layout
 
@@ -83,7 +89,7 @@ docs/                       Order terms, transaction layouts, checks before payi
 
 ## Dependencies
 
-- `btc-ckb-kit`: the shared kit that lets a CKB contract verify Bitcoin transactions.
+- [`btc-ckb-kit`](https://github.com/EthanYuan/btc-ckb-kit): the shared kit that lets a CKB contract verify Bitcoin transactions.
 - The Spore contract and OmniLock, both already deployed on CKB.
 - An SPV instance deployed on CKB, and its proof service. The hash lock does not need it.
 
