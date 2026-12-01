@@ -72,8 +72,6 @@ The detailed design is in [docs/design.zh-CN.md](docs/design.zh-CN.md): order te
 | Hash lock | Not started |
 | Recipient chosen at payment time | As needed |
 
-Work here starts after [`btc-mining-pool-race`](https://github.com/EthanYuan/btc-mining-pool-race) has run a round on testnet.
-
 ## Planned layout
 
 Directories appear with the first code that needs them. None exist yet.

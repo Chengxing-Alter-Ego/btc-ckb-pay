@@ -72,8 +72,6 @@
 | 哈希锁 | 未开始 |
 | 付款时选定收件人 | 按需 |
 
-这里要等 [`btc-mining-pool-race`](https://github.com/EthanYuan/btc-mining-pool-race) 在测试网走完一局以后才开工。
-
 ## 计划中的目录
 
 目录随第一份代码出现，现在还没有。
