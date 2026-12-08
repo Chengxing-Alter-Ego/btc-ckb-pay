@@ -1,7 +1,9 @@
+import type { Network } from './networks';
 export type Language = 'zh-CN' | 'en';
 export type View = 'art' | 'request';
 export type Replay = { id: string; step?: string };
 export type Route = {
+  network?: Network;
   mode: 'testnet' | 'playground';
   lang: Language;
   theme: 'dark' | 'light';
@@ -13,8 +15,10 @@ export function parseRoute(search: string): Route {
   const q = new URLSearchParams(search);
   const modes = q.getAll('mode');
   const playground = modes.length === 1 && modes[0] === 'playground';
+  const ns = q.getAll('network');
   const id = q.get('replay') ?? q.get('scenario');
   return {
+    network: ns.length === 1 && (ns[0] === 'mainnet' || ns[0] === 'testnet4') ? ns[0] : 'testnet',
     mode: playground ? 'playground' : 'testnet',
     lang: q.get('lang') === 'en' ? 'en' : 'zh-CN',
     theme: q.get('theme') === 'light' ? 'light' : 'dark',
@@ -27,6 +31,7 @@ export function parseRoute(search: string): Route {
 export function routeLink(route: Route) {
   const q = new URLSearchParams();
   if (route.mode === 'playground') q.set('mode', 'playground');
+  if (route.network && route.network !== 'testnet') q.set('network', route.network);
   q.set('lang', route.lang);
   if (route.theme === 'light') q.set('theme', 'light');
   if (route.view === 'request') q.set('view', 'request');

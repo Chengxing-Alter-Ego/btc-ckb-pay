@@ -33,13 +33,23 @@ function Illustration({ request }: { request: boolean }) {
       <ellipse cx="245" cy="192" rx="225" ry="214" fill="url(#halo)" />
       <path d="M0 0h500v440H0z" fill="url(#mesh)" mask="url(#blur)" />
       {[35, 17, 0].map((y, i) => (
-        <g key={y} transform={'translate(0 ' + y + ')'} stroke={i === 2 ? '#fe8654' : '#9f7966'} strokeWidth="1.2">
+        <g
+          key={y}
+          transform={'translate(0 ' + y + ')'}
+          stroke={i === 2 ? '#fe8654' : '#9f7966'}
+          strokeWidth="1.2"
+        >
           <path d="m98 257 152 76 152-76v12l-152 76-152-76z" fill="#252127" />
           <path d="m98 257 152-76 152 76-152 76z" fill="#241d1d" />
           <path d="M250 333v12" />
         </g>
       ))}
-      <path d="m123 257 127-63.5L377 257l-127 64z" stroke="#ec7447" strokeOpacity=".52" strokeDasharray="4 5" />
+      <path
+        d="m123 257 127-63.5L377 257l-127 64z"
+        stroke="#ec7447"
+        strokeOpacity=".52"
+        strokeDasharray="4 5"
+      />
       <ellipse cx="250" cy="254" rx="79" ry="24" fill="#ff672e" opacity=".12" />
       <path d="m178 255 72-35 72 35-72 35z" fill="#130f11" stroke="#ffac70" />
       <g className="floating">
@@ -86,8 +96,10 @@ function Illustration({ request }: { request: boolean }) {
   );
 }
 
-// This build has no deployment or wallet. No demo data is used as a fallback.
+import { NetworkOrder } from './NetworkOrder';
+import { selectProfile } from './networks';
 export function Testnet({ route }: { route: Route }) {
+  const profile = selectProfile(route.network);
   const t = translate(route.lang),
     request = route.view === 'request';
   return (
@@ -97,9 +109,15 @@ export function Testnet({ route }: { route: Route }) {
         <section className="content">
           <div className="status-title warning">
             <Icon name="info" size={16} />
-            {t('测试网尚未配置', 'Testnet not configured')}
+            {profile.network === 'Mainnet'
+              ? t('主网只读', 'Read-only mainnet')
+              : profile.deployment
+                ? profile.network
+                : t('测试网尚未配置', 'Testnet not configured')}
           </div>
-          <h1>{request ? t('用 BTC 收款', 'Receive Bitcoin') : t('用 BTC 购买 Spore', 'Buy a Spore with BTC')}</h1>
+          <h1>
+            {request ? t('用 BTC 收款', 'Receive Bitcoin') : t('用 BTC 购买 Spore', 'Buy a Spore with BTC')}
+          </h1>
           <p className="lead">
             {request
               ? t(
@@ -111,20 +129,25 @@ export function Testnet({ route }: { route: Route }) {
                   'Pay the seller directly on Bitcoin. Anyone can submit proof and the contract delivers the artwork to the CKB address in the order.',
                 )}
           </p>
-          <div className="network-note">
-            <Icon name="lock" size={18} />
-            <span>
-              {t(
-                '当前版本还未接入测试网合约和钱包，暂时无法读取订单或付款。',
-                'This build has no testnet deployment or wallet connection. Orders and payments are unavailable.',
-              )}
-            </span>
-          </div>
+          <NetworkOrder key={route.view} route={route} />
+          {!profile.deployment && (
+            <div className="network-note">
+              <Icon name="lock" size={18} />
+              <span>
+                {t(
+                  '这张网还没有登记 Pay 合约。可查看区块高度，练习请使用模拟订单。',
+                  'No Pay deployment is registered on this network. Use Playground to try an order.',
+                )}
+              </span>
+            </div>
+          )}
           <a className="primary" href={routeLink({ ...route, mode: 'playground' })}>
             {t('进入练习场', 'Enter Playground')}
             <Icon name="arrow" size={21} />
           </a>
-          <p className="hint">{t('使用模拟订单，全程无需钱包。', 'Try a simulated order without a wallet.')}</p>
+          <p className="hint">
+            {t('使用模拟订单，全程无需钱包。', 'Try a simulated order without a wallet.')}
+          </p>
         </section>
       </div>
     </main>

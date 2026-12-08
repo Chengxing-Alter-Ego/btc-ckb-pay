@@ -8,7 +8,7 @@ Pay with native BTC on Bitcoin, and let a CKB contract deliver the asset.
 
 The buyer sends BTC straight to the seller. Nothing is bridged or wrapped, and nobody holds the money in between. A CKB lock then checks an SPV proof of that payment and hands the asset to the buyer. Anyone can submit the proof, and the seller does not have to sign again.
 
-> **Status: proof of concept. Try simulated orders in Playground. The testnet deployment and wallet are not connected.**
+> **Proof of concept.** Playground is simulated. Live profiles can read both chains. No Pay deployment is registered.
 
 ## What it is for
 
@@ -19,7 +19,7 @@ Four uses, each of which works on its own:
 3. **Buy a Spore with BTC.**
 4. **Swap through a hash lock, without SPV.** Either side can back out when the other stalls.
 
-This repository delivers the two locks and an SDK for wallets, marketplaces and applications to integrate. The Pay with Bitcoin web app uses a draft of the public interface. The SDK stays independent of the UI.
+Wallets and marketplaces use the two Rust locks and [TypeScript SDK](pay-sdk/README.md). Pay with Bitcoin uses its public API. Playground loads a separate in-memory client.
 
 ## How a direct payment works
 
@@ -64,7 +64,9 @@ The detailed design is in [docs/design.zh-CN.md](docs/design.zh-CN.md): order te
 
 ## Try Pay with Bitcoin
 
-Use Node.js 22.12+ and npm. From the repository root run `cd apps/web`, `npm ci`, then `npm run dev`. Open the printed URL. Choose **Playground** to buy a sample Spore or settle a payment request. To start in English, append `?mode=playground&lang=en` to the URL. The default testnet view has no configured deployment. It never substitutes simulated data.
+Use Node.js 22.12+ and npm. From the repository root run `make setup-js`, then `npm run dev --prefix apps/web`. Open the printed URL. Choose **Playground** to buy a sample Spore or settle a payment request. To start in English, append `?mode=playground&lang=en` to the URL. The default testnet view has no configured deployment. It never substitutes simulated data.
+
+Testnet3 is the default. Select Testnet4 or read-only mainnet in the header. A configured testnet connects to UniSat for CKB and BTC. Verify the amount, script, buyer authorization, deadlines and transaction fee before signing. The Spore swap panel accepts a recovery file and an independently verified agreement hash. The private key stays in page memory. Preserve the file securely. Test actual wallets, Spore type execution and proof service rotation after deployment.
 
 **Replay** offers four scenarios and 22 steps, including a seller reclaim and a late payment. Exit a replay to resume practice. The replay URL records the current step, for example `?mode=playground&lang=en&replay=direct-payment&step=waiting-for-proof`. Reset, reload or leave Playground to clear practice. No wallet is accessed or transaction broadcast. The illustration, chain data, addresses and exported instructions are examples.
 
@@ -72,18 +74,9 @@ Run `make check` in `apps/web` for the web checks alone.
 
 ## Build and check the locks
 
-Use stable Rust with rustfmt, Clippy and the `riscv64imac-unknown-none-elf` target, clang, Python 3 and the web dependencies above. From the repository root, prepare a clean checkout once:
+Use stable Rust with rustfmt, Clippy and the RISC-V target, Python 3.11+, clang, GNU Make and Node.js 22.12+. Run `make setup` once. For existing clones containing both exact revisions, run `bash scripts/dependencies.sh /path/to/spv /path/to/ccc` first. Run `make preflight` offline to check the contracts, SDK, web app and profiles. The command writes RISC-V binaries, CKB code hashes and minimum code cell capacities to `build/preflight-testnet/`. For an unsigned ckb-cli recipe run `python3 scripts/preflight.py --lock-args PUBLIC_LOCK_ARGS` with the deployer's 20-byte public secp lock args. Inspect the recipe from that directory. No command above signs or deploys anything. Record verified on-chain outpoints and SPV identity only after deployment.
 
-```sh
-sh scripts/kit.sh ../btc-ckb-kit
-cargo fetch --locked
-npm ci --prefix build/kit/packages/bitcoin --ignore-scripts
-npm run build --prefix build/kit/packages/bitcoin
-npm ci --prefix pay-sdk --ignore-scripts
-make check
-```
-
-The kit checkout needs all three revisions pinned in [the setup script](scripts/kit.sh). It exports the SPV, BIP143 and TypeScript sources into the ignored build directory without changing that checkout. The check runs offline. It builds two RISC-V locks and executes them with ckb-testtool. Tests re-mine a regtest header chain with a payment in place of the kit's original commitment. They exercise the payment locks, not wallet software or a deployed Spore type.
+The same check packages Testnet4 under `build/preflight-testnet4/`. Add `--network testnet4` to select it. Run `make e2e` for a read-only chain probe.
 
 Both locks cap deductions at 100,000,000 shannons. The version byte is 0. The first union alternative contains the payment proof or the length-prefixed secret. The second contains an empty Molecule table. CKB timestamps are milliseconds. The earliest absolute since rounds creation time up to a whole second before adding the wait.
 
@@ -95,7 +88,7 @@ Both locks cap deductions at 100,000,000 shannons. The version byte is 0. The fi
 | Buy CKB, buy a Spore | Lock checks recipient, capacity, type and data in CKB-VM |
 | [Public API example](pay-sdk/test/flow.mjs) | Request a payment, buy and spend the first CKB, buy a Spore or select a recipient offline |
 | [TypeScript SDK](pay-sdk/README.md) | CCC signing, payment checks, recovery, delivery and receipt lookup tested offline |
-| Pay with Bitcoin web app | Playground and replay available with a scripted client |
+| Pay with Bitcoin | Artwork and payment requests, wallet checks, receipts, reclaim, swap recovery and isolated Playground replays |
 | Network selection | [Separate public manifests and local endpoints](tools/deliver/README.md) for Testnet3, Testnet4 and Mainnet. All three currently have no Pay deployment. |
 | Delivery tool | [Prepare, submit, watch and inspect receipts](tools/deliver/README.md) with a network profile |
 | Hash lock | CKB-VM claim and refund, Bitcoin signatures and [recovery after reopening](pay-sdk/README.md#swap-a-spore-without-spv) tested offline |
@@ -109,14 +102,14 @@ contracts/htlc-lock/        Hash lock
 schemas/                    Order terms, payment proof, hash lock terms
 pay-sdk/                    TypeScript SDK for CCC wallets and marketplaces
 tools/deliver/              Watches orders and submits delivery for the buyer
-apps/web/                   Pay with Bitcoin, including Playground and the draft client interface
+apps/web/                   Pay with Bitcoin, network and Playground clients
 deployments/                Deployment info: networks, lock addresses, SPV instance
 docs/                       Order terms, transaction layouts, checks before paying
 ```
 
 ## Dependencies
 
-- [`btc-ckb-kit`](https://github.com/EthanYuan/btc-ckb-kit): the shared kit that lets a CKB contract verify Bitcoin transactions.
+- The [setup script](scripts/dependencies.sh) pins the [Rust verification crates and vectors](https://github.com/Chengxing-Alter-Ego/ckb-bitcoin-spv/tree/fd8ba4257020306c6bae466b0748bd1e42325de0/verification) and [CCC Bitcoin package](https://github.com/Chengxing-Alter-Ego/ccc/tree/28fac9297c862645996d7db9d7d90fe388b0c49a/packages/bitcoin). It compares the BTCC fixtures before building. Both revisions are on contribution forks.
 - The Spore contract and OmniLock, both already deployed on CKB.
 - An SPV instance deployed on CKB, and its proof service. The hash lock does not need it.
 

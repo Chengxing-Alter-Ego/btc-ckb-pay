@@ -1,5 +1,5 @@
 import { ccc } from "@ckb-ccc/core";
-import { parseBitcoin } from "@btc-ckb/bitcoin";
+import { parseBitcoin } from "@ckb-ccc/bitcoin";
 import {
   agreementHash,
   checkBundle,

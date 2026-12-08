@@ -1,7 +1,7 @@
 import { ccc, mol } from "@ckb-ccc/core";
 import { secp256k1 } from "@noble/curves/secp256k1.js";
 import { Transaction } from "@scure/btc-signer";
-import { parseBitcoin } from "@btc-ckb/bitcoin";
+import { parseBitcoin } from "@ckb-ccc/bitcoin";
 import { ABS, asset, ensure, EXIT, goodSpore, move } from "./order.js";
 import {
   agreementHash,

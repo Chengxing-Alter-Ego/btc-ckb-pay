@@ -338,7 +338,7 @@ test("D-03 CCC recovers seller key from group head and covers extra witnesses", 
   assert.equal(await pay.verifySeller(d, seller, wallet.script, tx, {}), false);
 });
 const v = JSON.parse(
-  readFileSync("../build/kit/vectors/cell-commitment-v0.json"),
+  readFileSync("../build/spv/verification/vectors/cell-commitment-v0.json"),
 ).buyer_authorization;
 const coin = { previousTx: "0x" + v.previous_tx_stripped_hex, vout: 0 };
 test("D-02 D-24 D-48 a request needs no payer, receipt identifies its own input", () => {
@@ -638,7 +638,7 @@ test("D-59 the CCC wallet, CKB RPC and Bitcoin service must all match the profil
   await assert.rejects(read());
 });
 test("D-51 D-02 D-52 scan all history pages, detect a stalled service and an already spent coin", async () => {
-  const { parseBitcoin } = await import("@btc-ckb/bitcoin");
+  const { parseBitcoin } = await import("@ckb-ccc/bitcoin");
   const txid = parseBitcoin(mine.previousTx).txid;
   let pages = 0;
   const btc = new pay.Esplora(profile, async (url) => {

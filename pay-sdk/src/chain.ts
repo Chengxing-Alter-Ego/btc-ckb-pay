@@ -1,5 +1,5 @@
 import { ccc } from "@ckb-ccc/core";
-import { decodeClient, fetchProof, proofRpc } from "@btc-ckb/bitcoin";
+import { decodeClient, fetchProof, proofRpc } from "@ckb-ccc/bitcoin";
 import {
   ensure,
   scriptOf,

@@ -40,8 +40,10 @@ fn fixture() -> (LiveOrder, Proof, Deployment, VerifiedProofs) {
         data: Bytes::from_static(b"invoice 41"),
     };
     let mut tx: BitcoinTx = deserialize(
-        &hex::decode(include_str!("../../../build/kit/vectors/481824-12.witness.hex").trim())
-            .unwrap(),
+        &hex::decode(
+            include_str!("../../../build/spv/verification/vectors/481824-12.witness.hex").trim(),
+        )
+        .unwrap(),
     )
     .unwrap();
     let marker = output_script(&digest(&live.reference(), Purpose::Payment { pay_vout: 0 }));

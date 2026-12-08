@@ -1,5 +1,5 @@
 import { ccc } from "@ckb-ccc/core";
-import { assertSignedPsbt, parseBitcoin } from "@btc-ckb/bitcoin";
+import { assertSignedPsbt, parseBitcoin } from "@ckb-ccc/bitcoin";
 import { Transaction } from "@scure/btc-signer";
 import {
   checkBeforePayment,

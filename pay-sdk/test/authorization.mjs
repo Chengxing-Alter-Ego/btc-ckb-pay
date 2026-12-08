@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as pay from "../dist/index.js";
 const { ckb, buyer_authorization: v } = JSON.parse(
-  readFileSync("../build/kit/vectors/cell-commitment-v0.json"),
+  readFileSync("../build/spv/verification/vectors/cell-commitment-v0.json"),
 );
 const recipient = ccc.Script.fromBytes(
   "0x" + ckb.recipient_script_molecule_hex,

@@ -4,10 +4,10 @@ members = ["schemas","contracts/*","tools/deliver"]
 exclude = ["build"]
 
 [workspace.dependencies]
-btc-tx = { path = "build/kit/crates/btc-tx" }
-btc-ckb-commit = { path = "build/kit/crates/commit" }
-btc-ckb-cell-rules = { path = "build/kit/crates/cell-rules" }
-btc-ckb-spv = { path = "build/kit/crates/spv" }
+btc-tx = { path = "build/spv/verification/crates/btc-tx" }
+btc-ckb-commit = { path = "build/spv/verification/crates/commit" }
+btc-ckb-cell-rules = { path = "build/spv/verification/crates/cell-rules" }
+btc-ckb-spv = { path = "build/spv/verification/crates/spv" }
 pay-protocol = { path = "schemas" }
 ckb-gen-types = { version = "1.1", default-features = false, features = ["calc-hash"] }
 ckb-std = { version = "=1.1.0", features = ["build-with-clang"] }
@@ -15,9 +15,9 @@ ckb-hash = { version = "1.1", default-features = false, features = ["ckb-contrac
 sha2 = { version = "0.10", default-features = false }
 bitcoin = { version = "0.31", default-features = false, features = ["no-std", "secp-recovery"] }
 hex = "0.4"
-ckb-bitcoin-spv-verifier = { git = "https://github.com/RGBPlusPlus/ckb-bitcoin-spv.git", rev = "3f7a0ddf947b35c60ce6c63b7fef2005cb12d0af" }
+ckb-bitcoin-spv-verifier = { path = "build/spv/verifier" }
 
-btc-ckb-offchain = { path = "build/kit/crates/offchain" }
+btc-ckb-offchain = { path = "build/spv/verification/crates/offchain" }
 serde = {version="1", features=["derive"]}
 serde_json = "1"
 anyhow = "1"

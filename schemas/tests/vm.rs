@@ -28,16 +28,18 @@ fn mine(h: &mut bitcoin::block::Header) {
         h.nonce += 1;
     }
 }
-// Re-mine the kit's regtest branch after replacing its seal with a payment.
+// Re-mine the SPV regtest branch after replacing its seal with a payment.
 fn prove(raw: &[u8]) -> (Bytes, Vec<u8>) {
     use ckb_bitcoin_spv_verifier::types::prelude::Pack as SpvPack;
     let mut b: bitcoin::Block = deserialize(
-        &hex::decode(include_str!("../../build/kit/vectors/spv-regtest/2017.block.hex").trim())
-            .unwrap(),
+        &hex::decode(
+            include_str!("../../build/spv/verification/vectors/spv-regtest/2017.block.hex").trim(),
+        )
+        .unwrap(),
     )
     .unwrap();
     let mut headers: Vec<bitcoin::block::Header> =
-        include_str!("../../build/kit/vectors/spv-regtest/2016-2018.headers.hex")
+        include_str!("../../build/spv/verification/vectors/spv-regtest/2016-2018.headers.hex")
             .lines()
             .map(|s| deserialize(&hex::decode(s).unwrap()).unwrap())
             .collect();

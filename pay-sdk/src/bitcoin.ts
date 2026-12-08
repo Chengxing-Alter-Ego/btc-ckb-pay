@@ -1,7 +1,7 @@
 import { ccc } from "@ckb-ccc/core";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { Address, NETWORK, TEST_NETWORK, OutScript } from "@scure/btc-signer";
-import { parseBitcoin, checkCommitment, type Funding } from "@btc-ckb/bitcoin";
+import { parseBitcoin, checkCommitment, type Funding } from "@ckb-ccc/bitcoin";
 import { ensure, reference, ZERO, type Order, type Profile } from "./order.js";
 import type { Candidate } from "./payment.js";
 const id = (value: string) => {
@@ -26,7 +26,7 @@ type Row = { txid: string; vout: { scriptpubkey: string; value: number }[] };
 export class Esplora {
   constructor(
     readonly profile: Profile,
-    readonly send: typeof fetch = fetch,
+    readonly send: typeof fetch = (...args) => fetch(...args),
   ) {}
   private async get(path: string) {
     const res = await this.send(this.profile.bitcoinApi + path, {

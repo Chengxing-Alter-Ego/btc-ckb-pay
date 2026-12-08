@@ -5,7 +5,7 @@ import {
   unpackToRawSporeData,
 } from "@ckb-ccc/spore/advanced";
 import { secp256k1 } from "@noble/curves/secp256k1.js";
-import { type Reference } from "@btc-ckb/bitcoin";
+import { type Reference } from "@ckb-ccc/bitcoin";
 export const ABS = 1n << 62n,
   MASK = (1n << 56n) - 1n,
   HARD_CAP = 100000000n,

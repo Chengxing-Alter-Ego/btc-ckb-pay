@@ -52,10 +52,16 @@ export function Header({ route, setRoute, onView, activeView = route.view, pract
             </>
           ) : (
             <>
-              <span className="stage-note">
-                <span className="dot" />
-                {t('测试网', 'Testnet')}
-              </span>
+              <select
+                aria-label={t('网络来源', 'Network source')}
+                className="network-select"
+                value={route.network ?? 'testnet'}
+                onChange={(e) => setRoute({ ...route, network: e.target.value as Route['network'] })}
+              >
+                <option value="testnet">Testnet3</option>
+                <option value="testnet4">Testnet4</option>
+                <option value="mainnet">{t('主网 · 只读', 'Mainnet · read only')}</option>
+              </select>
               <a
                 className="navlink"
                 aria-label={t('练习场', 'Playground')}
@@ -102,7 +108,9 @@ export function Header({ route, setRoute, onView, activeView = route.view, pract
             {t('重置练习', 'Reset practice')}
           </button>
           <a className="primary" href={testnet}>
-            {t('退出练习场，返回测试网', 'Exit to testnet')}
+            {route.network === 'mainnet'
+              ? t('退出练习场，返回主网', 'Exit to mainnet')
+              : t('退出练习场，返回测试网', 'Exit to testnet')}
             <Icon name="arrow" />
           </a>
         </Modal>

@@ -6,7 +6,7 @@ import { secp256k1 } from "@noble/curves/secp256k1.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { Address, TEST_NETWORK, Script, Transaction } from "@scure/btc-signer";
 import { packRawSporeData } from "@ckb-ccc/spore/advanced";
-import { parseBitcoin } from "@btc-ckb/bitcoin";
+import { parseBitcoin } from "@ckb-ccc/bitcoin";
 import * as pay from "../dist/index.js";
 const h = (n) => "0x" + n.toString(16).padStart(2, "0").repeat(32);
 const code = (n) => ({

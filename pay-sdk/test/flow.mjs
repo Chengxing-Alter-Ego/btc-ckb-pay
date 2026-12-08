@@ -7,7 +7,7 @@ import { ccc } from "@ckb-ccc/core";
 import { packRawSporeData } from "@ckb-ccc/spore/advanced";
 import { Address, TEST_NETWORK, Transaction } from "@scure/btc-signer";
 import { secp256k1 } from "@noble/curves/secp256k1.js";
-import { proofCodec as spvProof, parseBitcoin } from "@btc-ckb/bitcoin";
+import { proofCodec as spvProof, parseBitcoin } from "@ckb-ccc/bitcoin";
 import * as pay from "@btc-ckb/pay";
 
 const hex = (n, len = 32) => ccc.hexFrom(new Uint8Array(len).fill(n));
@@ -348,3 +348,19 @@ for (const kind of ["request", "ckb", "spore", "chosen"])
       assert.equal(signed.inputs[0].previousOutput.txHash, txHash);
     }
   });
+test("browser fetch is invoked without a foreign receiver", async () => {
+  const { Esplora } = await import("../dist/index.js");
+  const old = globalThis.fetch;
+  try {
+    globalThis.fetch = async function () {
+      assert.equal(this, undefined);
+      return new Response("101");
+    };
+    assert.equal(
+      await new Esplora({ bitcoinApi: "https://test.invalid" }).height(),
+      101,
+    );
+  } finally {
+    globalThis.fetch = old;
+  }
+});

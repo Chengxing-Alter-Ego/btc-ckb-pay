@@ -1,5 +1,5 @@
 import { ccc } from "@ckb-ccc/core";
-import { fetchProof, proofRpc, type Funding } from "@btc-ckb/bitcoin";
+import { fetchProof, proofRpc, type Funding } from "@ckb-ccc/bitcoin";
 import {
   checkBeforePayment,
   checkDraft,

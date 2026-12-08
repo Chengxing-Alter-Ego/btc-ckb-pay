@@ -9,7 +9,7 @@ import {
   type Funding,
   type Payment,
   type Parsed,
-} from "@btc-ckb/bitcoin";
+} from "@ckb-ccc/bitcoin";
 import {
   asset,
   draftOutput,
