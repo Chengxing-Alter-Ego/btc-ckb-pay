@@ -91,7 +91,7 @@ Both locks cap deductions at 100,000,000 shannons. The version byte is 0. The fi
 | Order lock: a payment request and its receipt | SPV delivery and three reclaim paths tested in CKB-VM |
 | Buy CKB, buy a Spore | Lock checks recipient, capacity, type and data in CKB-VM |
 | Pay with Bitcoin web app | Playground and replay available with a scripted client |
-| Delivery tool | Not started |
+| Delivery tool | [Prepare, submit, watch and inspect receipts](tools/deliver/README.md) with a network profile |
 | Hash lock | CKB claim and refund tested in CKB-VM |
 | Recipient chosen at payment time | P2WPKH authorization verified in CKB-VM |
 

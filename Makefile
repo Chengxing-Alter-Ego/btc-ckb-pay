@@ -7,3 +7,8 @@ check: contracts
 	cargo clippy --locked --offline --workspace --all-targets -- -D warnings
 	cargo test --locked --offline --workspace
 	$(MAKE) -C apps/web check
+
+PROFILE ?= deployments/testnet.json
+.PHONY: e2e
+e2e:
+	cargo run --locked --offline -p pay-deliver -- status $(PROFILE)
