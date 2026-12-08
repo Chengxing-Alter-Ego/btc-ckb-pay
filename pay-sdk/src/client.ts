@@ -235,6 +235,7 @@ export async function recover(
   const o = await loadOrder(p, ckb, point);
   const saved = savedPayment(storage, {
     ckbNetwork: p.ckbGenesis,
+    bitcoinGenesis: p.bitcoinGenesis,
     order: {
       tx_hash: o.cell.outPoint.txHash,
       index: ccc.numToHex(o.cell.outPoint.index),

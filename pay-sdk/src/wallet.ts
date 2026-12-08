@@ -26,10 +26,16 @@ type Entry = {
   txid?: string;
   inputs?: { txid: string; vout: number }[];
 };
-export function paymentKey(i: Pick<Instruction, "ckbNetwork" | "order">) {
-  return ["btc-ckb-pay", i.ckbNetwork, i.order.tx_hash, i.order.index].join(
-    "/",
-  );
+export function paymentKey(
+  i: Pick<Instruction, "ckbNetwork" | "bitcoinGenesis" | "order">,
+) {
+  return [
+    "btc-ckb-pay",
+    i.ckbNetwork,
+    i.bitcoinGenesis,
+    i.order.tx_hash,
+    i.order.index,
+  ].join("/");
 }
 export function persist(store: Journal, key: string, value: unknown) {
   const raw = JSON.stringify(value);
@@ -38,7 +44,7 @@ export function persist(store: Journal, key: string, value: unknown) {
 }
 export function savedPayment(
   store: Journal,
-  i: Pick<Instruction, "ckbNetwork" | "order">,
+  i: Pick<Instruction, "ckbNetwork" | "bitcoinGenesis" | "order">,
 ): Entry | undefined {
   const data = store.getItem(paymentKey(i));
   if (data === null) return;

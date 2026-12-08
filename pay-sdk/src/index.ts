@@ -7,3 +7,4 @@ export * from "./client.js";
 export * from "./agreement.js";
 export * from "./swap.js";
 export * from "./recovery.js";
+export * from "./config.js";

@@ -474,3 +474,89 @@ fn inspect_spend(order: &LiveOrder, tx: &TransactionView) -> Result<Option<Value
         json!({"result":"receipt","ckbTxHash":hash,"btcTxid":tx.txid().to_string(),"payVout":proof.vout,"amountSats":paid.to_string()}),
     ))
 }
+
+impl Profile {
+    /// Resolve paths against the selected local file, independent of the working directory.
+    pub fn load(path: &std::path::Path) -> Result<Self> {
+        let cfg: Value = serde_json::from_slice(&std::fs::read(path)?)?;
+        if let Some(name) = cfg["manifest"].as_str() {
+            let file = path
+                .parent()
+                .context("missing profile directory")?
+                .join(name);
+            return Self::combine(serde_json::from_slice(&std::fs::read(file)?)?, &cfg);
+        }
+        let p: Self = serde_json::from_value(cfg)?;
+        p.validate()?;
+        Ok(p)
+    }
+    pub fn combine(mut manifest: Value, nodes: &Value) -> Result<Self> {
+        ensure!(
+            manifest["schemaVersion"] == 1 && manifest["network"] == nodes["network"],
+            "wrong profile or manifest version"
+        );
+        for name in ["ckbRpc", "bitcoinApi"] {
+            ensure!(manifest.get(name).is_none(), "endpoint in public manifest");
+            manifest[name] = nodes[name].clone();
+        }
+        let attach = |d: &mut Value| -> Result<()> {
+            let id = d["spv"]["typeHash"]
+                .as_str()
+                .context("missing SPV type hash")?
+                .to_owned();
+            ensure!(
+                d["spv"].get("proofRpc").is_none(),
+                "proof endpoint in manifest"
+            );
+            d["spv"]["proofRpc"] = nodes["proofs"][&id].clone();
+            Ok(())
+        };
+        if !manifest["deployment"].is_null() {
+            attach(&mut manifest["deployment"])?;
+        }
+        if let Some(old) = manifest["previous"].as_array_mut() {
+            for d in old {
+                attach(d)?;
+            }
+        }
+        let p: Self = serde_json::from_value(manifest)?;
+        p.validate()?;
+        Ok(p)
+    }
+    fn validate(&self) -> Result<()> {
+        let url = |input: &str| -> Result<()> {
+            let u = reqwest::Url::parse(input).map_err(|_| anyhow!("invalid endpoint"))?;
+            ensure!(
+                matches!(u.scheme(), "http" | "https") && u.host_str().is_some(),
+                "invalid endpoint scheme"
+            );
+            Ok(())
+        };
+        self.check_pair(&self.ckb_genesis, &self.bitcoin_genesis)?;
+        ensure!(
+            self.confirmations >= 24 && !self.network.is_empty(),
+            "invalid confirmation minimum or network"
+        );
+        url(&self.ckb_rpc)?;
+        url(&self.bitcoin_api)?;
+        for d in self.deployment.iter().chain(&self.previous) {
+            let spv: Script = d.spv.script.clone().into();
+            ensure!(
+                d.version == 0 && spv.calc_script_hash().as_slice() == d.spv.type_hash.as_bytes(),
+                "unsupported deployment or SPV script"
+            );
+            url(&d.spv.proof_rpc)?;
+            let id: [u8; 32] = spv.calc_script_hash().unpack();
+            let tag: ckb_types::core::ScriptHashType = d.order.hash_type.into();
+            let script = Script::new_builder()
+                .code_hash(d.order.code_hash.0.pack())
+                .hash_type(tag as u8)
+                .build();
+            self.resolve(&script, &id)?;
+        }
+        Ok(())
+    }
+    pub fn summary(&self) -> Value {
+        json!({"network":self.network,"ckbGenesis":self.ckb_genesis,"bitcoinGenesis":self.bitcoin_genesis,"confirmations":self.confirmations,"status":if self.deployment.is_some(){"configured"}else{"unconfigured"},"previous":self.previous.len()})
+    }
+}

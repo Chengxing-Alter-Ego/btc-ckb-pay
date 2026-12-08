@@ -675,3 +675,20 @@ test("D-01 D-51 never broadcast after rejected VM preflight", async () => {
   c.estimateCycles = async () => 123n;
   assert.equal(await pay.submit(c, tx), tx.hash());
 });
+test("D-66 D-71 resolve old proof endpoints by the exact SPV type and reject duplicate releases", () => {
+  const m = JSON.parse(readFileSync("../deployments/testnet.json"));
+  const nodes = JSON.parse(readFileSync("../config/pay.testnet.json"));
+  const publicD = structuredClone(d);
+  delete publicD.spv.proofRpc;
+  m.previous = [publicD];
+  assert.throws(() => pay.connectProfile(m, nodes), /missing proof/);
+  nodes.proofs[d.spv.typeHash] = d.spv.proofRpc;
+  const p = pay.connectProfile(m, nodes);
+  assert.equal(p.previous[0].spv.proofRpc, d.spv.proofRpc);
+  assert.throws(
+    () => pay.connectProfile({ ...m, deployment: publicD }, nodes),
+    /ambiguous/,
+  );
+  publicD.spv.script.args = "0x77";
+  assert.throws(() => pay.connectProfile(m, nodes), /SPV script/);
+});

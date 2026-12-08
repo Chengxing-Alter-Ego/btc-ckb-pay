@@ -4,9 +4,13 @@ use std::{env, fs, thread, time::Duration};
 fn main() -> Result<()> {
     let args: Vec<_> = env::args().skip(1).collect();
     let [mode, profile, tail @ ..] = args.as_slice() else {
-        bail!("pay-deliver status PROFILE | receipt PROFILE OUTPOINT | prepare|submit|watch PROFILE JOB")
+        bail!("pay-deliver check-config|status PROFILE | receipt PROFILE OUTPOINT | prepare|submit|watch PROFILE JOB")
     };
-    let cfg: Profile = serde_json::from_slice(&fs::read(profile)?)?;
+    let cfg = Profile::load(std::path::Path::new(profile))?;
+    if mode == "check-config" && tail.is_empty() {
+        println!("{}", cfg.summary());
+        return Ok(());
+    }
     if mode == "status" && tail.is_empty() {
         println!("{}", Network::connect(&cfg)?.status()?);
         return Ok(());
