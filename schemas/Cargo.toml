@@ -1,0 +1,26 @@
+[package]
+name = "pay-protocol"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+btc-tx.workspace = true
+btc-ckb-commit.workspace = true
+btc-ckb-cell-rules.workspace = true
+ckb-gen-types.workspace = true
+ckb-hash.workspace = true
+sha2.workspace = true
+bitcoin.workspace = true
+
+[dev-dependencies]
+ckb-testtool = "=1.1.1"
+btc-ckb-testkit = { path = "../build/kit/crates/testkit" }
+ckb-bitcoin-spv-verifier.workspace = true
+ckb-bitcoin-spv-prover = { git = "https://github.com/RGBPlusPlus/ckb-bitcoin-spv.git", rev = "3f7a0ddf947b35c60ce6c63b7fef2005cb12d0af" }
+hex.workspace = true
+
+[dependencies.secp256k1]
+version = "0.28"
+default-features = false
+features = ["lowmemory"]

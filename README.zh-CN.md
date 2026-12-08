@@ -68,18 +68,33 @@
 
 「场景回放」提供 4 个场景、22 个步骤，包含卖家取回和付款晚到。退出回放后可继续原来的练习。回放链接会记录当前步骤，例如 `?mode=playground&lang=zh-CN&replay=direct-payment&step=waiting-for-proof`。重置、刷新或退出练习场会清空练习进度。练习场不调用钱包或广播交易，配图、链上数据、地址和导出的收款指令均为示例。
 
-安装依赖后，在仓库根目录或 `apps/web` 执行 `make check`，即可离线运行静态检查、测试和生产构建。
+
+在 `apps/web` 里运行 `make check` 可单独检查网页。
+
+## 构建并验证两把 lock
+
+准备稳定版 Rust、rustfmt、Clippy、`riscv64imac-unknown-none-elf` 目标、clang、Python 3 和上述网页依赖。在新检出的仓库根目录执行以下命令。
+
+```sh
+sh scripts/kit.sh ../btc-ckb-kit
+cargo fetch --locked
+make check
+```
+
+Kit 检出须含[准备脚本](scripts/kit.sh)固定的两份提交。脚本把 SPV 和 BIP143 源码导出到忽略的构建目录，保留 Kit 检出原状。离线检查构建两把 RISC-V lock，用 ckb-testtool 执行。测试把 Kit 样例的承诺换成付款，重新挖出 regtest 区块头链，覆盖付款 lock。钱包和已部署的 Spore type 另需联调。
+
+两把 lock 的手续费硬上限均为 100,000,000 shannon。版本字节为 0。联合类型第一项放付款证明或带长度的秘密，第二项放空 Molecule 表。CKB 区块时间以毫秒计，计算最早绝对 since 时先向上取整到秒，再加等待时间。
 
 ## 进度
 
 | 里程碑 | 状态 |
 | --- | --- |
-| 订单 lock：一张收款请求和它的回执 | 未开始 |
-| 买 CKB，买 Spore | 未开始 |
+| 订单 lock：一张收款请求和它的回执 | SPV 交货和三条取回路径已在 CKB-VM 验证 |
+| 买 CKB，买 Spore | 已在 CKB-VM 验证收件人、容量、type 与 data |
 | Pay with Bitcoin 网页 | 已可通过模拟客户端练习和回放 |
 | 代交工具 | 未开始 |
-| 哈希锁 | 未开始 |
-| 付款时选定收件人 | 按需 |
+| 哈希锁 | CKB 领取和退款已在 CKB-VM 验证 |
+| 付款时选定收件人 | 已在 CKB-VM 核验 P2WPKH 授权 |
 
 ## 计划中的目录
 

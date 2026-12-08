@@ -68,18 +68,32 @@ Use Node.js 22.12+ and npm. From the repository root run `cd apps/web`, `npm ci`
 
 **Replay** offers four scenarios and 22 steps, including a seller reclaim and a late payment. Exit a replay to resume practice. The replay URL records the current step, for example `?mode=playground&lang=en&replay=direct-payment&step=waiting-for-proof`. Reset, reload or leave Playground to clear practice. No wallet is accessed or transaction broadcast. The illustration, chain data, addresses and exported instructions are examples.
 
-After installing dependencies, run `make check` from this directory or `apps/web` for offline checks, tests and a production build.
+Run `make check` in `apps/web` for the web checks alone.
+
+## Build and check the locks
+
+Use stable Rust with rustfmt, Clippy and the `riscv64imac-unknown-none-elf` target, clang, Python 3 and the web dependencies above. From the repository root, prepare a clean checkout once:
+
+```sh
+sh scripts/kit.sh ../btc-ckb-kit
+cargo fetch --locked
+make check
+```
+
+The kit checkout needs both revisions pinned in [the setup script](scripts/kit.sh). It exports the SPV and BIP143 sources into the ignored build directory without changing that checkout. The check runs offline. It builds two RISC-V locks and executes them with ckb-testtool. Tests re-mine a regtest header chain with a payment in place of the kit's original commitment. They exercise the payment locks, not wallet software or a deployed Spore type.
+
+Both locks cap deductions at 100,000,000 shannons. The version byte is 0. The first union alternative contains the payment proof or the length-prefixed secret. The second contains an empty Molecule table. CKB timestamps are milliseconds. The earliest absolute since rounds creation time up to a whole second before adding the wait.
 
 ## Progress
 
 | Milestone | Status |
 | --- | --- |
-| Order lock: a payment request and its receipt | Not started |
-| Buy CKB, buy a Spore | Not started |
+| Order lock: a payment request and its receipt | SPV delivery and three reclaim paths tested in CKB-VM |
+| Buy CKB, buy a Spore | Lock checks recipient, capacity, type and data in CKB-VM |
 | Pay with Bitcoin web app | Playground and replay available with a scripted client |
 | Delivery tool | Not started |
-| Hash lock | Not started |
-| Recipient chosen at payment time | As needed |
+| Hash lock | CKB claim and refund tested in CKB-VM |
+| Recipient chosen at payment time | P2WPKH authorization verified in CKB-VM |
 
 ## Planned layout
 
