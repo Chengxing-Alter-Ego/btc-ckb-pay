@@ -15,7 +15,7 @@ const natural = (value: number) => {
   );
   return value;
 };
-export const networkOf = (p: Profile) =>
+export const networkOf = (p: Pick<Profile, "network">) =>
   p.network === "Mainnet" ? NETWORK : TEST_NETWORK;
 export function accountScript(p: Profile, address: string) {
   const output = Address(networkOf(p)).decode(address);

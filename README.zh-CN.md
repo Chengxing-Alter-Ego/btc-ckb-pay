@@ -97,7 +97,7 @@ Kit 检出须含[准备脚本](scripts/kit.sh)固定的三份提交。脚本把 
 | [TypeScript SDK](pay-sdk/README.zh-CN.md) | 已离线验证 CCC 签名、付款检查、恢复、交货与回执查询 |
 | Pay with Bitcoin 网页 | 已可通过模拟客户端练习和回放 |
 | 代交工具 | [按网络配置构造、提交、监看并查询回执](tools/deliver/README.zh-CN.md) |
-| 哈希锁 | CKB 领取和退款已在 CKB-VM 验证 |
+| 哈希锁 | 已离线验证 CKB-VM 领取与退款、Bitcoin 签名和[关页恢复](pay-sdk/README.zh-CN.md#不依赖-spv-的-spore-互换) |
 | 付款时选定收件人 | 已在 CKB-VM 核验 P2WPKH 授权 |
 
 ## 目录
