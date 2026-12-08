@@ -94,6 +94,7 @@ Kit 检出须含[准备脚本](scripts/kit.sh)固定的三份提交。脚本把 
 | --- | --- |
 | 订单 lock：一张收款请求和它的回执 | SPV 交货和三条取回路径已在 CKB-VM 验证 |
 | 买 CKB，买 Spore | 已在 CKB-VM 验证收件人、容量、type 与 data |
+| [公开接口示例](pay-sdk/test/flow.mjs) | 离线串联收款请求、购买并花出第一笔 CKB、购买 Spore 和付款时指定收件人 |
 | [TypeScript SDK](pay-sdk/README.zh-CN.md) | 已离线验证 CCC 签名、付款检查、恢复、交货与回执查询 |
 | Pay with Bitcoin 网页 | 已可通过模拟客户端练习和回放 |
 | 切换网络 | Testnet3、Testnet4、Mainnet 分别[配置清单与节点](tools/deliver/README.zh-CN.md)，均未登记 Pay 部署 |

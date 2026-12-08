@@ -93,6 +93,7 @@ Both locks cap deductions at 100,000,000 shannons. The version byte is 0. The fi
 | --- | --- |
 | Order lock: a payment request and its receipt | SPV delivery and three reclaim paths tested in CKB-VM |
 | Buy CKB, buy a Spore | Lock checks recipient, capacity, type and data in CKB-VM |
+| [Public API example](pay-sdk/test/flow.mjs) | Request a payment, buy and spend the first CKB, buy a Spore or select a recipient offline |
 | [TypeScript SDK](pay-sdk/README.md) | CCC signing, payment checks, recovery, delivery and receipt lookup tested offline |
 | Pay with Bitcoin web app | Playground and replay available with a scripted client |
 | Network selection | [Separate public manifests and local endpoints](tools/deliver/README.md) for Testnet3, Testnet4 and Mainnet. All three currently have no Pay deployment. |
