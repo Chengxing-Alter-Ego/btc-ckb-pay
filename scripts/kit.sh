@@ -1,5 +1,5 @@
 #!/bin/sh
-# Export the two pinned, disjoint changes without touching the source checkout.
+# Export the pinned sources without touching the source checkout.
 set -eu
 repo="${1:?supply a btc-ckb-kit checkout}"
 base=d51a5ff58584c2e7e99748ce7a8a697dfc898a63
@@ -13,5 +13,6 @@ export_at() {
 }
 export_at "$base" crates Cargo.toml vectors tests
 export_at "$digest" crates/btc-tx
+export_at ed0508ce40f0049ea6e92bf243557d1f2c060d5d packages/bitcoin
 test ! -e build/kit
 mv "$dir" build/kit

@@ -78,10 +78,13 @@
 ```sh
 sh scripts/kit.sh ../btc-ckb-kit
 cargo fetch --locked
+npm ci --prefix build/kit/packages/bitcoin --ignore-scripts
+npm run build --prefix build/kit/packages/bitcoin
+npm ci --prefix pay-sdk --ignore-scripts
 make check
 ```
 
-Kit 检出须含[准备脚本](scripts/kit.sh)固定的两份提交。脚本把 SPV 和 BIP143 源码导出到忽略的构建目录，保留 Kit 检出原状。离线检查构建两把 RISC-V lock，用 ckb-testtool 执行。测试把 Kit 样例的承诺换成付款，重新挖出 regtest 区块头链，覆盖付款 lock。钱包和已部署的 Spore type 另需联调。
+Kit 检出须含[准备脚本](scripts/kit.sh)固定的三份提交。脚本把 SPV、BIP143 和 TypeScript 源码导出到忽略的构建目录，保留 Kit 检出原状。离线检查构建两把 RISC-V lock，用 ckb-testtool 执行。测试把 Kit 样例的承诺换成付款，重新挖出 regtest 区块头链，覆盖付款 lock。钱包和已部署的 Spore type 另需联调。
 
 两把 lock 的手续费硬上限均为 100,000,000 shannon。版本字节为 0。联合类型第一项放付款证明或带长度的秘密，第二项放空 Molecule 表。CKB 区块时间以毫秒计，计算最早绝对 since 时先向上取整到秒，再加等待时间。
 
@@ -91,20 +94,19 @@ Kit 检出须含[准备脚本](scripts/kit.sh)固定的两份提交。脚本把 
 | --- | --- |
 | 订单 lock：一张收款请求和它的回执 | SPV 交货和三条取回路径已在 CKB-VM 验证 |
 | 买 CKB，买 Spore | 已在 CKB-VM 验证收件人、容量、type 与 data |
+| [TypeScript SDK](pay-sdk/README.zh-CN.md) | 已离线验证 CCC 签名、付款检查、恢复、交货与回执查询 |
 | Pay with Bitcoin 网页 | 已可通过模拟客户端练习和回放 |
 | 代交工具 | [按网络配置构造、提交、监看并查询回执](tools/deliver/README.zh-CN.md) |
 | 哈希锁 | CKB 领取和退款已在 CKB-VM 验证 |
 | 付款时选定收件人 | 已在 CKB-VM 核验 P2WPKH 授权 |
 
-## 计划中的目录
-
-网页已可使用，其他目录随第一份代码出现。
+## 目录
 
 ```txt
 contracts/pay-order-lock/   订单 lock：凭付款证明交货，到期取回
 contracts/htlc-lock/        哈希锁
 schemas/                    订单条款、付款证明、哈希锁条款
-pay-sdk/                    SDK，语言到开工时定
+pay-sdk/                    供 CCC 钱包和市场使用的 TypeScript SDK
 tools/deliver/              监看订单，替买家提交交货
 apps/web/                   Pay with Bitcoin，包含练习场和客户端接口草案
 deployments/                部署信息：网络、lock 的地址、SPV 实例

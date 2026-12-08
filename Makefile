@@ -6,6 +6,7 @@ check: contracts
 	cargo fmt -- --check
 	cargo clippy --locked --offline --workspace --all-targets -- -D warnings
 	cargo test --locked --offline --workspace
+	npm test --prefix pay-sdk
 	$(MAKE) -C apps/web check
 
 PROFILE ?= deployments/testnet.json

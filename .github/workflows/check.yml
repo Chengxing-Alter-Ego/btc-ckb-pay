@@ -25,5 +25,8 @@ jobs:
           rustup toolchain install stable --profile minimal --component rustfmt,clippy --target riscv64imac-unknown-none-elf
           sh scripts/kit.sh build/upstream
           cargo fetch --locked
+          npm ci --prefix build/kit/packages/bitcoin --ignore-scripts
+          npm run build --prefix build/kit/packages/bitcoin
+          npm ci --prefix pay-sdk --ignore-scripts
           npm ci --prefix apps/web
       - run: make check

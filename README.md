@@ -77,10 +77,13 @@ Use stable Rust with rustfmt, Clippy and the `riscv64imac-unknown-none-elf` targ
 ```sh
 sh scripts/kit.sh ../btc-ckb-kit
 cargo fetch --locked
+npm ci --prefix build/kit/packages/bitcoin --ignore-scripts
+npm run build --prefix build/kit/packages/bitcoin
+npm ci --prefix pay-sdk --ignore-scripts
 make check
 ```
 
-The kit checkout needs both revisions pinned in [the setup script](scripts/kit.sh). It exports the SPV and BIP143 sources into the ignored build directory without changing that checkout. The check runs offline. It builds two RISC-V locks and executes them with ckb-testtool. Tests re-mine a regtest header chain with a payment in place of the kit's original commitment. They exercise the payment locks, not wallet software or a deployed Spore type.
+The kit checkout needs all three revisions pinned in [the setup script](scripts/kit.sh). It exports the SPV, BIP143 and TypeScript sources into the ignored build directory without changing that checkout. The check runs offline. It builds two RISC-V locks and executes them with ckb-testtool. Tests re-mine a regtest header chain with a payment in place of the kit's original commitment. They exercise the payment locks, not wallet software or a deployed Spore type.
 
 Both locks cap deductions at 100,000,000 shannons. The version byte is 0. The first union alternative contains the payment proof or the length-prefixed secret. The second contains an empty Molecule table. CKB timestamps are milliseconds. The earliest absolute since rounds creation time up to a whole second before adding the wait.
 
@@ -90,20 +93,19 @@ Both locks cap deductions at 100,000,000 shannons. The version byte is 0. The fi
 | --- | --- |
 | Order lock: a payment request and its receipt | SPV delivery and three reclaim paths tested in CKB-VM |
 | Buy CKB, buy a Spore | Lock checks recipient, capacity, type and data in CKB-VM |
+| [TypeScript SDK](pay-sdk/README.md) | CCC signing, payment checks, recovery, delivery and receipt lookup tested offline |
 | Pay with Bitcoin web app | Playground and replay available with a scripted client |
 | Delivery tool | [Prepare, submit, watch and inspect receipts](tools/deliver/README.md) with a network profile |
 | Hash lock | CKB claim and refund tested in CKB-VM |
 | Recipient chosen at payment time | P2WPKH authorization verified in CKB-VM |
 
-## Planned layout
-
-The web app is available now. Other directories appear with their first implementation.
+## Layout
 
 ```txt
 contracts/pay-order-lock/   Order lock: deliver against a payment proof, reclaim after the deadline
 contracts/htlc-lock/        Hash lock
 schemas/                    Order terms, payment proof, hash lock terms
-pay-sdk/                    SDK; its language is decided when work starts
+pay-sdk/                    TypeScript SDK for CCC wallets and marketplaces
 tools/deliver/              Watches orders and submits delivery for the buyer
 apps/web/                   Pay with Bitcoin, including Playground and the draft client interface
 deployments/                Deployment info: networks, lock addresses, SPV instance
