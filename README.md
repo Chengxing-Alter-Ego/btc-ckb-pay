@@ -8,7 +8,7 @@ Pay with native BTC on Bitcoin, and let a CKB contract deliver the asset.
 
 The buyer sends BTC straight to the seller. Nothing is bridged or wrapped, and nobody holds the money in between. A CKB lock then checks an SPV proof of that payment and hands the asset to the buyer. Anyone can submit the proof, and the seller does not have to sign again.
 
-> **Status: proof of concept, testnet only, no code yet.**
+> **Status: proof of concept. Try simulated orders in Playground. The testnet deployment and wallet are not connected.**
 
 ## What it is for
 
@@ -19,7 +19,7 @@ Four uses, each of which works on its own:
 3. **Buy a Spore with BTC.**
 4. **Swap through a hash lock, without SPV.** Either side can back out when the other stalls.
 
-This repository delivers the two locks and an SDK for wallets, marketplaces and applications to integrate. It ships one demo page, and the SDK does not depend on it.
+This repository delivers the two locks and an SDK for wallets, marketplaces and applications to integrate. The Pay with Bitcoin web app uses a draft of the public interface. The SDK stays independent of the UI.
 
 ## How a direct payment works
 
@@ -62,19 +62,28 @@ A third option, used only when needed: the buyer chooses the recipient at paymen
 
 The detailed design is in [docs/design.zh-CN.md](docs/design.zh-CN.md): order terms, the rules for each transaction, the checks a client runs before paying, and the test cases. It is in Chinese for now; an English version will follow once the rules settle.
 
+## Try Pay with Bitcoin
+
+Use Node.js 22.12+ and npm. From the repository root run `cd apps/web`, `npm ci`, then `npm run dev`. Open the printed URL. Choose **Playground** to buy a sample Spore or settle a payment request. To start in English, append `?mode=playground&lang=en` to the URL. The default testnet view has no configured deployment. It never substitutes simulated data.
+
+**Replay** offers four scenarios and 22 steps, including a seller reclaim and a late payment. Exit a replay to resume practice. The replay URL records the current step, for example `?mode=playground&lang=en&replay=direct-payment&step=waiting-for-proof`. Reset, reload or leave Playground to clear practice. No wallet is accessed or transaction broadcast. The illustration, chain data, addresses and exported instructions are examples.
+
+After installing dependencies, run `make check` from this directory or `apps/web` for offline checks, tests and a production build.
+
 ## Progress
 
 | Milestone | Status |
 | --- | --- |
 | Order lock: a payment request and its receipt | Not started |
 | Buy CKB, buy a Spore | Not started |
-| Delivery tool and demo page | Not started |
+| Pay with Bitcoin web app | Playground and replay available with a scripted client |
+| Delivery tool | Not started |
 | Hash lock | Not started |
 | Recipient chosen at payment time | As needed |
 
 ## Planned layout
 
-Directories appear with the first code that needs them. None exist yet.
+The web app is available now. Other directories appear with their first implementation.
 
 ```txt
 contracts/pay-order-lock/   Order lock: deliver against a payment proof, reclaim after the deadline
@@ -82,7 +91,7 @@ contracts/htlc-lock/        Hash lock
 schemas/                    Order terms, payment proof, hash lock terms
 pay-sdk/                    SDK; its language is decided when work starts
 tools/deliver/              Watches orders and submits delivery for the buyer
-examples/demo/              Demo page
+apps/web/                   Pay with Bitcoin, including Playground and the draft client interface
 deployments/                Deployment info: networks, lock addresses, SPV instance
 docs/                       Order terms, transaction layouts, checks before paying
 ```
