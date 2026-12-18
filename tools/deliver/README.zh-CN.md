@@ -1,6 +1,6 @@
 # 无需私钥的代交工具
 
-在仓库根目录运行。只使用可信的网络配置。仓库内三份配置均可只读查链，尚未登记 Pay 合约。
+在仓库根目录运行。只使用可信的网络配置。`config/` 下三份模板仅供查链。用 `make e2e PROFILE=deployments/testnet3-v0/pay.testnet.json` 检查 Testnet3 发布配置。
 
 ```sh
 make check-config PROFILE=config/pay.mainnet.json

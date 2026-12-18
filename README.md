@@ -8,7 +8,7 @@ Pay with native BTC on Bitcoin, and let a CKB contract deliver the asset.
 
 The buyer sends BTC straight to the seller. Nothing is bridged or wrapped, and nobody holds the money in between. A CKB lock then checks an SPV proof of that payment and hands the asset to the buyer. Anyone can submit the proof, and the seller does not have to sign again.
 
-> **Proof of concept.** Playground is simulated. Live profiles can read both chains. No Pay deployment is registered.
+> **Proof of concept.** The [Testnet3 deployment](deployments/testnet3-v0/testnet.json) pairs Bitcoin Testnet3 with CKB testnet. Use test coins only. Playground uses simulated orders.
 
 ## What it is for
 
@@ -87,6 +87,15 @@ The same check packages Testnet4 under `build/preflight-testnet4/`. Add `--netwo
 
 Both locks cap deductions at 100,000,000 shannons. The version byte is 0. The first union alternative contains the payment proof or the length-prefixed secret. The second contains an empty Molecule table. CKB timestamps are milliseconds. The earliest absolute since rounds creation time up to a whole second before adding the wait.
 
+## Run on Testnet3
+
+[Deployment transaction](https://pudge.explorer.nervos.org/transaction/0x29136aaeee301b9c81fb70f58e56d19d26bc3d65e2ce8118aa93241354cf3ddb) output 0 holds the order lock and output 1 holds the HTLC. After `make setup`, run the commands below from the repository root. The delivery tool checks network identities and heights. The release enables orders only on Testnet3. Use development mode for Playground.
+
+```sh
+make e2e PROFILE=deployments/testnet3-v0/pay.testnet.json
+npm run build --prefix apps/web -- --mode testnet3
+```
+
 ## Using BTCC
 
 Pay uses compact BTCC layout `0x02` for `cellCommitment(ref, { index: vout })`. Choosing a recipient at payment and filling a public listing both use `0x03` by adding `hash: recipient.hash()`. Pay requires one marker and checks amount, script, authorization and delivery separately. Hash locks do not use BTCC.
@@ -101,7 +110,7 @@ Pay uses compact BTCC layout `0x02` for `cellCommitment(ref, { index: vout })`. 
 | [TypeScript SDK](pay-sdk/README.md) | CCC signing, payment checks, recovery, delivery and receipt lookup tested offline |
 | BTCC and direct payments | The SDK checks a separately agreed BTC script for direct orders and preserves same-key checks by default. Public listings still require Bitcoin OmniLock. |
 | Pay with Bitcoin | Artwork and payment requests, wallet checks, receipts, reclaim, swap recovery and isolated Playground replays |
-| Network selection | [Separate public manifests and local endpoints](tools/deliver/README.md) for Testnet3, Testnet4 and Mainnet. All three currently have no Pay deployment. |
+| Network selection | [Separate public manifests and local endpoints](tools/deliver/README.md) for Testnet3, Testnet4 and Mainnet. The [Testnet3 release profile](deployments/testnet3-v0/pay.testnet.json) selects the verified locks. The three templates remain read-only. |
 | Delivery tool | [Prepare, submit, watch and inspect receipts](tools/deliver/README.md) with a network profile |
 | Hash lock | CKB-VM claim and refund, Bitcoin signatures and [recovery after reopening](pay-sdk/README.md#swap-a-spore-without-spv) tested offline |
 | Recipient chosen at payment time | P2WPKH authorization verified in CKB-VM |

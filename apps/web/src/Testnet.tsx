@@ -134,20 +134,26 @@ export function Testnet({ route }: { route: Route }) {
             <div className="network-note">
               <Icon name="lock" size={18} />
               <span>
-                {t(
-                  '这张网还没有登记 Pay 合约。可查看区块高度，练习请使用模拟订单。',
-                  'No Pay deployment is registered on this network. Use Playground to try an order.',
-                )}
+                {import.meta.env.MODE === 'testnet3'
+                  ? t('该网络仅供查询。要创建订单，请切换至 Testnet3。', 'Read only. Switch to Testnet3 to create an order.')
+                  : t(
+                      '这张网还没有登记 Pay 合约。可查看区块高度，练习请使用模拟订单。',
+                      'No Pay deployment is registered on this network. Use Playground to try an order.',
+                    )}
               </span>
             </div>
           )}
-          <a className="primary" href={routeLink({ ...route, mode: 'playground' })}>
-            {t('进入练习场', 'Enter Playground')}
-            <Icon name="arrow" size={21} />
-          </a>
-          <p className="hint">
-            {t('使用模拟订单，全程无需钱包。', 'Try a simulated order without a wallet.')}
-          </p>
+          {import.meta.env.MODE !== 'testnet3' && (
+            <>
+              <a className="primary" href={routeLink({ ...route, mode: 'playground' })}>
+                {t('进入练习场', 'Enter Playground')}
+                <Icon name="arrow" size={21} />
+              </a>
+              <p className="hint">
+                {t('使用模拟订单，全程无需钱包。', 'Try a simulated order without a wallet.')}
+              </p>
+            </>
+          )}
         </section>
       </div>
     </main>

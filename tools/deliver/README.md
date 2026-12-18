@@ -1,6 +1,6 @@
 # Keyless delivery
 
-Run from the repository root. Use a trusted network profile. The three checked-in profiles are read-only starting points with no Pay code cells configured.
+Run from the repository root. Use a trusted network profile. The three templates under `config/` are read-only starting points. Use `make e2e PROFILE=deployments/testnet3-v0/pay.testnet.json` to check the Testnet3 release.
 
 ```sh
 make check-config PROFILE=config/pay.mainnet.json

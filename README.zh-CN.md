@@ -8,7 +8,7 @@
 
 买家把 BTC 直接付给卖家。没有跨链，没有包装资产，中间也没有人托管这笔钱。CKB 上的一把 lock 核对这笔付款的 SPV 证明，然后把资产交给买家。证明任何人都可以提交，卖家不用再签名。
 
-> **PoC。** 练习场使用模拟订单。网络模式可读取两条链，尚未登记 Pay 部署。
+> **PoC。** [Testnet3 部署](deployments/testnet3-v0/testnet.json) 使用 Bitcoin Testnet3 和 CKB 测试网，仅限测试币。练习场使用模拟订单。
 
 ## 用来做什么
 
@@ -92,6 +92,15 @@
 
 Pay 使用 BTCC 的固定格式。`cellCommitment(ref, { index: vout })` 用 `0x02` 绑定订单和付款输出。付款时选收件人及公开卖单成交用 `0x03`，追加 `hash: recipient.hash()`。Pay 要求全交易只有一个标记，另验金额、脚本、授权和交货输出。双边哈希锁不使用 BTCC。
 
+## 在 Testnet3 运行
+
+[部署交易](https://pudge.explorer.nervos.org/transaction/0x29136aaeee301b9c81fb70f58e56d19d26bc3d65e2ce8118aa93241354cf3ddb) 的输出 0 是订单锁，输出 1 是 HTLC。执行 `make setup` 后，在仓库根目录运行下列命令。代交工具核对两条链的网络和高度。网页构建只在 Testnet3 启用测试订单，练习场保留在本地开发模式。
+
+```sh
+make e2e PROFILE=deployments/testnet3-v0/pay.testnet.json
+npm run build --prefix apps/web -- --mode testnet3
+```
+
 ## 进度
 
 | 里程碑 | 状态 |
@@ -102,7 +111,7 @@ Pay 使用 BTCC 的固定格式。`cellCommitment(ref, { index: vout })` 用 `0x
 | [TypeScript SDK](pay-sdk/README.zh-CN.md) | 已离线验证 CCC 签名、付款检查、恢复、交货与回执查询 |
 | BTCC 与直接付款 | 直接订单可核对双方另行约定的 BTC 收款脚本，默认仍核对同一把密钥。公开卖单继续要求 Bitcoin OmniLock。 |
 | Pay with Bitcoin 网页 | 作品订单、收款请求、钱包核对、回执、取回、互换恢复和独立练习场回放 |
-| 切换网络 | Testnet3、Testnet4、Mainnet 分别[配置清单与节点](tools/deliver/README.zh-CN.md)，均未登记 Pay 部署 |
+| 切换网络 | Testnet3、Testnet4、Mainnet 分别[配置清单与节点](tools/deliver/README.zh-CN.md)。三份模板保留只读模式，[Testnet3 发布配置](deployments/testnet3-v0/pay.testnet.json) 使用已核验的两份合约。 |
 | 代交工具 | [按网络配置构造、提交、监看并查询回执](tools/deliver/README.zh-CN.md) |
 | 哈希锁 | 已离线验证 CKB-VM 领取与退款、Bitcoin 签名和[关页恢复](pay-sdk/README.zh-CN.md#不依赖-spv-的-spore-互换) |
 | 付款时选定收件人 | 已在 CKB-VM 核验 P2WPKH 授权 |
