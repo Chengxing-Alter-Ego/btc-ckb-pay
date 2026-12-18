@@ -73,7 +73,7 @@ The detailed design is in [docs/design.zh-CN.md](docs/design.zh-CN.md): order te
 
 Use Node.js 22.12+ and npm. From the repository root run `make setup-js`, then `npm run dev --prefix apps/web`. Open the printed URL. Choose **Playground** to buy a sample Spore or settle a payment request. To start in English, append `?mode=playground&lang=en` to the URL. The default testnet view has no configured deployment. It never substitutes simulated data.
 
-Testnet3 is the default. Select Testnet4 or read-only mainnet in the header. A configured testnet connects to UniSat for CKB and BTC. Verify the amount, script, buyer authorization, deadlines and transaction fee before signing. The Spore swap panel accepts a recovery file and an independently verified agreement hash. The private key stays in page memory. Preserve the file securely. Test actual wallets, Spore type execution and proof service rotation after deployment.
+Testnet3 is the default. Select Testnet4 or read-only mainnet in the header. Manual tools use CCC to select a compatible testnet Bitcoin wallet for CKB and BTC. Verify the amount, script, buyer authorization, deadlines and transaction fee before signing. The Spore swap panel accepts a recovery file and an independently verified agreement hash. The private key stays in page memory. Preserve the file securely. Test actual wallets, Spore type execution and proof service rotation after deployment.
 
 **Replay** offers four scenarios and 22 steps, including a seller reclaim and a late payment. Exit a replay to resume practice. The replay URL records the current step, for example `?mode=playground&lang=en&replay=direct-payment&step=waiting-for-proof`. Reset, reload or leave Playground to clear practice. No wallet is accessed or transaction broadcast. The illustration, chain data, addresses and exported instructions are examples.
 
@@ -89,12 +89,38 @@ Both locks cap deductions at 100,000,000 shannons. The version byte is 0. The fi
 
 ## Run on Testnet3
 
-[Deployment transaction](https://pudge.explorer.nervos.org/transaction/0x29136aaeee301b9c81fb70f58e56d19d26bc3d65e2ce8118aa93241354cf3ddb) output 0 holds the order lock and output 1 holds the HTLC. After `make setup`, run the commands below from the repository root. The delivery tool checks network identities and heights. The release enables orders only on Testnet3. Use development mode for Playground.
+[Deployment transaction](https://pudge.explorer.nervos.org/transaction/0x29136aaeee301b9c81fb70f58e56d19d26bc3d65e2ce8118aa93241354cf3ddb) output 0 holds the order lock and output 1 holds the HTLC. After `make setup`, run the commands below from the repository root. The delivery tool checks network identities and heights. The release enables orders only on Testnet3. Build the seller playground separately.
 
 ```sh
 make e2e PROFILE=deployments/testnet3-v0/pay.testnet.json
 npm run build --prefix apps/web -- --mode testnet3
 ```
+
+### Show the four sale methods
+
+Build the wallet-free seller playground separately. Serve the second build under `practice/` relative to the Testnet3 page. It has its own entry point and blocks outgoing connections. Choose **Run all four** to play, pause or step through four simulated orders. Open any receipt to see its inputs and outputs. Reset clears the in-memory session.
+
+```sh
+npm run build --prefix apps/web -- --mode practice --outDir dist-practice
+```
+
+| Method | What the seller does | How the buyer receives the Spore |
+| --- | --- | --- |
+| B1 | Set the recipient in the order | Prove payment to the agreed BTC script |
+| B2 | After BTC funding, lock the artwork under the same hash | Claim on CKB and disclose the secret used to collect BTC |
+| B3 | Lock the artwork for a named payer | Sign the recipient choice with payment |
+| B4 | Reserve a dedicated BTC output and presign the sale | Complete the listing spend and submit proof |
+
+The Testnet3 seller panel reads a public `merchant.json` snapshot on static hosts. Its local [demo operator](pay-sdk/demo/operator.mjs) binds only to `127.0.0.1:4193` and uses CCC Bitcoin signers for a dedicated seller and two test buyers. No wallet input is needed for the simulator. Manual network tools use the CCC picker and require a Bitcoin signer for the selected testnet.
+
+Start the local operator from a private run directory after building both clients and the SDK. Place the release manifest in `testnet.json`, its node profile in `nodes.json` and only the two static builds in `local/pay/` and `local/pay/practice/`. Provide these local inputs.
+
+- `PAY_HOME` must point to an owner-only directory outside the web root. Store the three independent 32-byte test keys there as `seller.key`, `payer.key` and `payer2.key`, readable only by the owner. Keep the journal and swap backups private. Never serve this directory.
+- In `actors.json` give each of the same three roles its public `bitcoin`, `ckb`, `lockHash`, `pkh` and `scriptPubKey`. Use Testnet3 P2WPKH and matching CKB Bitcoin OmniLock accounts. Fund the seller with separate liquid CKB.
+- `spores.json` contains a confirmed mint transaction `hash` and `items` with `index`, `id`, `dataHash`, `name` and `capacityCkb`. Use standalone SVG Spores. `split.json` identifies one confirmed BTC `txid`. Outputs 0–7 alternate between the two buyers, 2,400 sat each for the first four and 1,800 for the rest. Outputs 8 and 9 are dedicated 1,300 sat seller anchors.
+- Run a single worker with `flock -n "$PAY_HOME/worker.lock" node /path/to/pay-sdk/demo/operator.mjs` on Node 22. Open [the local seller panel](http://127.0.0.1:4193/pay/?lang=en). Keep the worker and its journal available until all orders settle. Check ambiguous broadcasts by transaction ID before resuming.
+
+Each click accepts a bounded offer or mints one Spore with 1,000 test CKB in capacity. Delivery transfers the Cell capacity to the buyer. New bids appear after settlement within the prepared budget of eight orders, two public listings and six extra mints. The operator never starts an unrequested sale. B2 needs three funding confirmations, 24 CKB confirmations and a separate BTC claim. B1, B3 and B4 wait for 24 CKB confirmations before paying and use depth six for proof. Monitor the time limits and use recovery tools if progress stops.
 
 ## Using BTCC
 
@@ -109,7 +135,7 @@ Pay uses compact BTCC layout `0x02` for `cellCommitment(ref, { index: vout })`. 
 | [Public API example](pay-sdk/test/flow.mjs) | Request a payment, buy and spend the first CKB, buy a Spore or select a recipient offline |
 | [TypeScript SDK](pay-sdk/README.md) | CCC signing, payment checks, recovery, delivery and receipt lookup tested offline |
 | BTCC and direct payments | The SDK checks a separately agreed BTC script for direct orders and preserves same-key checks by default. Public listings still require Bitcoin OmniLock. |
-| Pay with Bitcoin | Artwork and payment requests, wallet checks, receipts, reclaim, swap recovery and isolated Playground replays |
+| Pay with Bitcoin | Seller inventory, random minting, two automated buyers, four sale methods, per-order links, CCC wallets, payment requests, recovery and an isolated seller playground |
 | Network selection | [Separate public manifests and local endpoints](tools/deliver/README.md) for Testnet3, Testnet4 and Mainnet. The [Testnet3 release profile](deployments/testnet3-v0/pay.testnet.json) selects the verified locks. The three templates remain read-only. |
 | Delivery tool | [Prepare, submit, watch and inspect receipts](tools/deliver/README.md) with a network profile |
 | Hash lock | CKB-VM claim and refund, Bitcoin signatures and [recovery after reopening](pay-sdk/README.md#swap-a-spore-without-spv) tested offline |

@@ -1,35 +1,23 @@
-import { useEffect, useState } from 'react';
+import { useCallback, lazy, Suspense, useEffect, useState } from 'react';
 import { ccc } from '@ckb-ccc/core';
-import { UniSat } from '@ckb-ccc/uni-sat';
+const WalletPicker = lazy(() => import('./WalletPicker'));
 import * as pay from '../../../pay-sdk/dist/index.js';
 import { selectProfile } from './networks';
 import { translate, type Route } from './mode';
 
-type Provider = ConstructorParameters<typeof UniSat.Signer>[1];
-import { pointOf, walletChain } from './session';
+import { acceptsBitcoin, pointOf, walletChain } from './session';
 import { PublicListing } from './PublicListing';
 import { Swap } from './Swap';
-async function connectWallet(profile: pay.Profile, provider?: Provider) {
-  if (
-    !provider ||
-    !provider.getChain ||
-    profile.network === 'Mainnet' ||
-    (!profile.deployment && !profile.previous.some((d) => d.publicSales === true))
-  )
-    throw Error('Testnet wallet unavailable');
+async function connectWallet(profile: pay.Profile, signer: ccc.SignerBtc) {
   const walletGenesis = async () => {
-    const chain = await provider.getChain!();
-    if (!walletChain(profile.network, chain.enum)) throw Error('Wrong Bitcoin network');
+    if (!acceptsBitcoin(profile.network, signer) || !(await signer.isConnected()))
+      throw Error('Wrong Bitcoin network');
+    const provider = (signer as unknown as { provider?: { getChain?: () => Promise<{ enum: string }> } })
+      .provider;
+    if (provider?.getChain && !walletChain(profile.network, (await provider.getChain()).enum))
+      throw Error('Wallet chain mismatch');
     return profile.bitcoinGenesis;
   };
-  await walletGenesis();
-  const signer = new UniSat.Signer(
-    pay.networkClient(profile),
-    provider,
-    undefined,
-    profile.network === 'Testnet4' ? 'btcTestnet4' : 'btcTestnet',
-  );
-  await signer.connect();
   const btc = new pay.Esplora(profile);
   const wallet = await pay.readWallet(profile, signer, btc, walletGenesis);
   return {
@@ -67,6 +55,36 @@ export function NetworkOrder({ route }: { route: Route }) {
   const [receiveAddress, setReceiveAddress] = useState('');
   const [expectedAddress, setExpectedAddress] = useState('');
   const [chooseAtPayment, allowChoice] = useState(false);
+  const [request, open] = useState(0);
+  const [selected, choose] = useState<ccc.SignerBtc>();
+  const change = useCallback((s?: ccc.SignerBtc) => {
+    setWallet(undefined);
+    review(undefined);
+    show(undefined);
+    choose(s);
+  }, []);
+  useEffect(() => {
+    if (!selected) return;
+    let active = true;
+    void connectWallet(profile, selected)
+      .then((w) => {
+        if (active) {
+          setWallet(w);
+          set(w.wallet.script);
+        }
+      })
+      .catch(() => {
+        if (active) set('Check the selected Bitcoin testnet.');
+      });
+    return () => {
+      active = false;
+    };
+  }, [profile, selected]);
+  const connect = (
+    <button type="button" disabled={busy} onClick={() => open((x) => x + 1)}>
+      {wallet ? t('切换 CCC 钱包', 'Switch CCC wallet') : t('连接 CCC 钱包', 'Connect CCC wallet')}
+    </button>
+  );
   const write = profile.network !== 'Mainnet' && !!profile.deployment;
   useEffect(() => {
     let active = true;
@@ -233,6 +251,17 @@ export function NetworkOrder({ route }: { route: Route }) {
   );
   return (
     <div className="order-network">
+      {request > 0 && (
+        <Suspense fallback={<p>CCC…</p>}>
+          <WalletPicker
+            network={profile.network}
+            client={client}
+            request={request}
+            lang={route.lang}
+            choose={change}
+          />
+        </Suspense>
+      )}
       <div className="tip">
         <span>
           {profile.network} ·{' '}
@@ -261,11 +290,7 @@ export function NetworkOrder({ route }: { route: Route }) {
             profile.network !== 'Mainnet' &&
             profile.previous.some((d) => d.publicSales === true) &&
             !wallet &&
-            button(t('连接钱包撤单', 'Connect to cancel'), async () => {
-              const s = await connectWallet(profile, (window as Window & { unisat?: Provider }).unisat);
-              setWallet(s);
-              return s.wallet.script;
-            })}
+            connect}
         </>
       )}
       {write && route.view === 'art' && (
@@ -305,15 +330,7 @@ export function NetworkOrder({ route }: { route: Route }) {
           )}
           {write && (
             <>
-              {button(
-                wallet ? t('重新连接 UniSat', 'Reconnect UniSat') : t('连接 UniSat', 'Connect UniSat'),
-                async () => {
-                  const s = await connectWallet(profile, (window as Window & { unisat?: Provider }).unisat);
-                  setWallet(s);
-                  review(undefined);
-                  return s.wallet.script;
-                },
-              )}
+              {connect}
               {wallet && (
                 <>
                   {input(t('双方约定金额（聪）', 'Agreed satoshis'), price, priceOf)}
