@@ -68,7 +68,7 @@ function progress(o: Order, t: ReturnType<typeof translate>) {
     case 'lock':
       return t('作品锁定', 'Artwork locked') + ' · ' + ckb;
     case 'pay':
-      return t('买家付款', 'Payment') + ' · ' + btc(6);
+      return t('付款后区块', 'Blocks after payment') + ' · ' + btc(6);
     case 'fund':
       return t('买家锁款', 'Funds locked') + ' · ' + btc(3);
     case 'receipt':

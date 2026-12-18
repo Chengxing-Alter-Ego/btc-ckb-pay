@@ -136,7 +136,7 @@ npm run build --prefix apps/web -- --mode testnet3
 | [公开接口示例](pay-sdk/test/flow.mjs) | 离线串联收款请求、购买并花出第一笔 CKB、购买 Spore 和付款时指定收件人 |
 | [TypeScript SDK](pay-sdk/README.zh-CN.md) | 已离线验证 CCC 签名、付款检查、恢复、交货与回执查询 |
 | BTCC 与直接付款 | 直接订单可核对双方另行约定的 BTC 收款脚本，默认仍核对同一把密钥。公开卖单继续要求 Bitcoin OmniLock。 |
-| Pay with Bitcoin 网页 | 卖家库存、随机铸造、两名自动报价买家、四种卖法、逐单交易链接、CCC 钱包、收款请求、取回和独立练习场 |
+| Pay with Bitcoin 网页 | 卖家库存、随机铸造、两名自动报价买家、四种卖法、按付款区块之后的块数显示 SPV 深度、逐单交易链接、CCC 钱包、收款请求、取回和独立练习场 |
 | 切换网络 | Testnet3、Testnet4、Mainnet 分别[配置清单与节点](tools/deliver/README.zh-CN.md)。三份模板保留只读模式，[Testnet3 发布配置](deployments/testnet3-v0/pay.testnet.json) 使用已核验的两份合约。 |
 | 代交工具 | [按网络配置构造、提交、监看并查询回执](tools/deliver/README.zh-CN.md) |
 | 哈希锁 | 已离线验证 CKB-VM 领取与退款、Bitcoin 签名和[关页恢复](pay-sdk/README.zh-CN.md#不依赖-spv-的-spore-互换) |

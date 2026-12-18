@@ -84,3 +84,13 @@ test("A-01 never reserve an extra anchor or pay the same bid twice", () => {
   assert.deepEqual(offers(s, "d", "B1"), []);
   assert.throws(() => reserve(s, { method: "B4", asset: "a", bid: q.id }));
 });
+
+test("D-01 A-01 count successor blocks for SPV and confirmations for swaps", async () => {
+  const { observedDepth } = await import("../demo/desk.mjs");
+  assert.equal(observedDepth(418, 413, "pay"), 5);
+  assert.equal(observedDepth(419, 413, "pay"), 6);
+  assert.equal(observedDepth(413, 413, "fund"), 1);
+  assert.equal(observedDepth(413, 413, "receipt"), 1);
+  assert.equal(observedDepth(412, 413, "pay"), 0);
+  assert.equal(observedDepth(419, null, "pay"), 0);
+});

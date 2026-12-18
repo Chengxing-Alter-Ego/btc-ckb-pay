@@ -14,6 +14,7 @@ import assert from "node:assert/strict";
 import {
   art,
   verifyPayment,
+  observedDepth,
   reserve,
   offers,
   publicState,
@@ -329,7 +330,7 @@ async function ready(hash, count = 1) {
 }
 async function confirmations(o, label, count) {
   const height = await btc.status(o.txs[label]);
-  o.depth = height === null ? 0 : s.height - height + 1;
+  o.depth = observedDepth(s.height, height, label);
   flush();
   return o.depth >= count;
 }

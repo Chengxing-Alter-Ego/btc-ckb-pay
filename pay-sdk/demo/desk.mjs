@@ -151,3 +151,10 @@ export function publicState(s) {
     ),
   };
 }
+
+// The proof client must cover payment height + depth. A swap counts the funding block itself.
+export function observedDepth(tip, height, stage) {
+  return height === null
+    ? 0
+    : Math.max(0, tip - height + (stage === "pay" ? 0 : 1));
+}

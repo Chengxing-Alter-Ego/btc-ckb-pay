@@ -135,7 +135,7 @@ Pay uses compact BTCC layout `0x02` for `cellCommitment(ref, { index: vout })`. 
 | [Public API example](pay-sdk/test/flow.mjs) | Request a payment, buy and spend the first CKB, buy a Spore or select a recipient offline |
 | [TypeScript SDK](pay-sdk/README.md) | CCC signing, payment checks, recovery, delivery and receipt lookup tested offline |
 | BTCC and direct payments | The SDK checks a separately agreed BTC script for direct orders and preserves same-key checks by default. Public listings still require Bitcoin OmniLock. |
-| Pay with Bitcoin | Seller inventory, random minting, two automated buyers, four sale methods, per-order links, CCC wallets, payment requests, recovery and an isolated seller playground |
+| Pay with Bitcoin | Seller inventory, random minting, two automated buyers, four sale methods with SPV depth measured after the payment block, per-order links, CCC wallets, payment requests, recovery and an isolated seller playground |
 | Network selection | [Separate public manifests and local endpoints](tools/deliver/README.md) for Testnet3, Testnet4 and Mainnet. The [Testnet3 release profile](deployments/testnet3-v0/pay.testnet.json) selects the verified locks. The three templates remain read-only. |
 | Delivery tool | [Prepare, submit, watch and inspect receipts](tools/deliver/README.md) with a network profile |
 | Hash lock | CKB-VM claim and refund, Bitcoin signatures and [recovery after reopening](pay-sdk/README.md#swap-a-spore-without-spv) tested offline |
