@@ -32,7 +32,7 @@ One sale takes one Bitcoin transaction and two CKB transactions.
 2. **Pay.** The buyer waits until the order cell has 24 CKB confirmations, then signs one Bitcoin transaction. It pays the seller's script and carries an `OP_RETURN` commitment to this exact order cell. One payment therefore settles one order only, and a payment made before the order existed cannot be reused. The wait matters because the commitment includes the hash of the CKB block that created the order cell: if that block is reorganised and the order comes back in another block, a payment already made cannot deliver, and the BTC is not returned.
 3. **Deliver.** Anyone sends one CKB transaction with the payment and its SPV proof. Neither the seller nor the buyer has to sign it. The order lock releases the asset to the buyer's lock and nowhere else.
 
-**Who is being paid.** The seller lists with a CKB address controlled by a Bitcoin wallet. The first version supports one kind of seller account: an OmniLock address owned by a Bitcoin key, used with a native SegWit (P2WPKH) Bitcoin address. Taproot and other address types are not supported yet. The buyer's client derives the BTC receiving script from that CKB identity and checks it against the order before paying, so the buyer does not have to trust an address pasted into a chat.
+**The seller can specify a separate BTC address.** A direct order can use a secp256k1 CKB lock and a cold wallet for BTC. The buyer checks the agreed script against the order. Without a separate address the SDK verifies a Bitcoin OmniLock and its matching P2WPKH address. Public listings still require that match.
 
 **If nobody pays.** The seller takes the asset back without signing. There are three ways to reclaim, and any one of them is enough.
 
@@ -87,6 +87,10 @@ The same check packages Testnet4 under `build/preflight-testnet4/`. Add `--netwo
 
 Both locks cap deductions at 100,000,000 shannons. The version byte is 0. The first union alternative contains the payment proof or the length-prefixed secret. The second contains an empty Molecule table. CKB timestamps are milliseconds. The earliest absolute since rounds creation time up to a whole second before adding the wait.
 
+## Using BTCC
+
+Pay uses compact BTCC layout `0x02` for `cellCommitment(ref, { index: vout })`. Choosing a recipient at payment and filling a public listing both use `0x03` by adding `hash: recipient.hash()`. Pay requires one marker and checks amount, script, authorization and delivery separately. Hash locks do not use BTCC.
+
 ## Progress
 
 | Milestone | Status |
@@ -95,6 +99,7 @@ Both locks cap deductions at 100,000,000 shannons. The version byte is 0. The fi
 | Buy CKB, buy a Spore | Lock checks recipient, capacity, type and data in CKB-VM |
 | [Public API example](pay-sdk/test/flow.mjs) | Request a payment, buy and spend the first CKB, buy a Spore or select a recipient offline |
 | [TypeScript SDK](pay-sdk/README.md) | CCC signing, payment checks, recovery, delivery and receipt lookup tested offline |
+| BTCC and direct payments | The SDK checks a separately agreed BTC script for direct orders and preserves same-key checks by default. Public listings still require Bitcoin OmniLock. |
 | Pay with Bitcoin | Artwork and payment requests, wallet checks, receipts, reclaim, swap recovery and isolated Playground replays |
 | Network selection | [Separate public manifests and local endpoints](tools/deliver/README.md) for Testnet3, Testnet4 and Mainnet. All three currently have no Pay deployment. |
 | Delivery tool | [Prepare, submit, watch and inspect receipts](tools/deliver/README.md) with a network profile |
@@ -127,8 +132,8 @@ docs/                       Order terms, transaction layouts, checks before payi
 
 ## Dependencies
 
-- The [setup script](scripts/dependencies.sh) pins the [Rust verification crates and vectors](https://github.com/Chengxing-Alter-Ego/ckb-bitcoin-spv/tree/fd8ba4257020306c6bae466b0748bd1e42325de0/verification) and [CCC Bitcoin package](https://github.com/Chengxing-Alter-Ego/ccc/tree/28fac9297c862645996d7db9d7d90fe388b0c49a/packages/bitcoin). It compares the BTCC fixtures before building. Both revisions are on contribution forks.
-- The Spore contract and OmniLock, both already deployed on CKB.
+- The [setup script](scripts/dependencies.sh) pins the [Rust verification crates and vectors](https://github.com/Chengxing-Alter-Ego/ckb-bitcoin-spv/tree/c1f8f3185f5842dc5566f1bb5cb054ff74c17ad0/verification) and [CCC Bitcoin package](https://github.com/Chengxing-Alter-Ego/ccc/tree/8e1cf6204a2ceac4396adadbf97dad34a8e6eff1/packages/bitcoin). It compares the BTCC fixtures before building.
+- Spore for artwork orders. Bitcoin OmniLock for same-key verification and public listings.
 - An SPV instance deployed on CKB, and its proof service. The hash lock does not need it.
 
 ## License

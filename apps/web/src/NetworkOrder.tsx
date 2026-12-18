@@ -64,6 +64,8 @@ export function NetworkOrder({ route }: { route: Route }) {
     [buyer, setBuyer] = useState(''),
     [pkh, setKey] = useState('');
   const [receiver, setReceiver] = useState('');
+  const [receiveAddress, setReceiveAddress] = useState('');
+  const [expectedAddress, setExpectedAddress] = useState('');
   const [chooseAtPayment, allowChoice] = useState(false);
   const write = profile.network !== 'Mainnet' && !!profile.deployment;
   useEffect(() => {
@@ -135,7 +137,11 @@ export function NetworkOrder({ route }: { route: Route }) {
         return { previousTx: await btc.raw(hash), vout: Number(index) };
       }),
     );
-    const common = { seller: o.terms.refund, amount: BigInt(price) };
+    const common = {
+      seller: o.terms.refund,
+      amount: BigInt(price),
+      payeeScript: expectedAddress.trim() ? pay.accountScript(profile, expectedAddress.trim()) : undefined,
+    };
     const user = {
       buyer:
         o.terms.mode === 1 && receiver.trim()
@@ -167,12 +173,13 @@ export function NetworkOrder({ route }: { route: Route }) {
     if (!request && (!source || !source.cellOutput.type)) throw Error('Missing Spore');
     const recipient =
       request || chooseAtPayment ? s.owner : (await ccc.Address.fromString(buyer, client)).script;
+    const payeeScript = receiveAddress.trim() ? pay.accountScript(profile, receiveAddress.trim()) : undefined;
     const terms: pay.Terms = {
       version: 0,
       mode: !request && chooseAtPayment ? 1 : 0,
       spvTypeHash: profile.deployment!.spv.typeHash,
       payerPkh: request ? pay.ZERO : ccc.hexFrom(pkh),
-      payeeScript: s.wallet.script,
+      payeeScript: payeeScript ?? s.wallet.script,
       amount,
       deadline: (await btc.height()) + 144,
       depth: 6,
@@ -190,10 +197,11 @@ export function NetworkOrder({ route }: { route: Route }) {
       data: source?.outputData ?? ('0x' as const),
     };
     const quote: pay.Quote = request
-      ? { kind: 'request', seller: s.owner, amount, memo: draft.data }
+      ? { kind: 'request', seller: s.owner, payeeScript, amount, memo: draft.data }
       : {
           kind: 'spore',
           seller: s.owner,
+          payeeScript,
           amount,
           buyer: recipient,
           payerPkh: terms.payerPkh,
@@ -278,6 +286,7 @@ export function NetworkOrder({ route }: { route: Route }) {
             (s) => {
               setPoint(s);
               setReceiver('');
+              setExpectedAddress('');
               setPayment('');
               show(undefined);
             },
@@ -310,6 +319,17 @@ export function NetworkOrder({ route }: { route: Route }) {
                   {input(t('双方约定金额（聪）', 'Agreed satoshis'), price, priceOf)}
                   <details>
                     <summary>{t('卖家创建订单', 'Create an order')}</summary>
+                    {input(
+                      t('BTC 收款地址（留空使用同钥地址）', 'BTC receiving address (blank for same key)'),
+                      receiveAddress,
+                      setReceiveAddress,
+                    )}
+                    <p>
+                      {t(
+                        '独立收款请核对网络和地址。订单不会验证收款私钥归属。',
+                        'For independent receipt, check the network and address. The order does not verify who controls that key.',
+                      )}
+                    </p>
                     {route.view === 'art' && (
                       <>
                         {input('Spore', asset, setAsset, '0x…:0')}
@@ -346,6 +366,14 @@ export function NetworkOrder({ route }: { route: Route }) {
                           setReceiver,
                           'ckt…',
                         )}
+                      {input(
+                        t(
+                          '约定的 BTC 收款地址（留空核验同钥）',
+                          'Agreed BTC receiving address (blank for same-key check)',
+                        ),
+                        expectedAddress,
+                        setExpectedAddress,
+                      )}
                       {input(t('钱包付款输入', 'Wallet inputs'), utxo, setUtxo, 'txid:vout')}
                       {input(t('BTC 手续费（聪）', 'BTC fee in sats'), fee, feeOf)}
                       {button(t('检查付款', 'Review payment'), async () => {

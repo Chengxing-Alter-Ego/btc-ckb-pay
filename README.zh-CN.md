@@ -32,7 +32,7 @@
 2. **付款。** 买家先等订单 Cell 达到 24 个 CKB 确认，再签一笔 Bitcoin 交易，付给卖家的脚本，并带一个 `OP_RETURN` 输出，对这一枚订单 Cell 作出承诺。所以一笔付款只对应一张订单，订单出现以前的旧付款也不能拿来用。先等确认是因为承诺里含生成订单 Cell 的 CKB 区块哈希：这个区块被重组、订单在另一个区块重新上链时，已经付出的款交不了货，BTC 也不退。
 3. **交货。** 任何人发一笔 CKB 交易，带上付款交易和它的 SPV 证明，不需要卖家和买家的签名。订单 lock 把资产交到买家的 lock，交不到别处。
 
-**钱付给了谁。** 卖家用一个由 Bitcoin 钱包控制的 CKB 地址挂单。首版只支持一种卖家账户：由 Bitcoin 钥匙控制的 OmniLock 地址，钱包用的是原生 SegWit（P2WPKH）地址。Taproot 和其他地址类型暂不支持。买家的客户端从这个 CKB 身份推出 BTC 收款脚本，付款前和订单里写的比对，买家不必相信聊天里贴过来的地址。
+**卖家可以指定独立的 BTC 收款地址。** 普通直付允许卖家用 secp256k1 锁单，指定冷钱包收款。买家按约定的收款脚本核对订单。未指定独立地址时，SDK 核验 Bitcoin OmniLock 与 P2WPKH 同钥。公开预签卖单保留同钥要求。
 
 **没有人付款时。** 卖家不用签名就能把资产取回。取回有三条路，满足一条即可。
 
@@ -88,6 +88,10 @@
 
 两把 lock 的手续费硬上限均为 100,000,000 shannon。版本字节为 0。联合类型第一项放付款证明或带长度的秘密，第二项放空 Molecule 表。CKB 区块时间以毫秒计，计算最早绝对 since 时先向上取整到秒，再加等待时间。
 
+## 如何使用 BTCC
+
+Pay 使用 BTCC 的固定格式。`cellCommitment(ref, { index: vout })` 用 `0x02` 绑定订单和付款输出。付款时选收件人及公开卖单成交用 `0x03`，追加 `hash: recipient.hash()`。Pay 要求全交易只有一个标记，另验金额、脚本、授权和交货输出。双边哈希锁不使用 BTCC。
+
 ## 进度
 
 | 里程碑 | 状态 |
@@ -96,6 +100,7 @@
 | 买 CKB，买 Spore | 已在 CKB-VM 验证收件人、容量、type 与 data |
 | [公开接口示例](pay-sdk/test/flow.mjs) | 离线串联收款请求、购买并花出第一笔 CKB、购买 Spore 和付款时指定收件人 |
 | [TypeScript SDK](pay-sdk/README.zh-CN.md) | 已离线验证 CCC 签名、付款检查、恢复、交货与回执查询 |
+| BTCC 与直接付款 | 直接订单可核对双方另行约定的 BTC 收款脚本，默认仍核对同一把密钥。公开卖单继续要求 Bitcoin OmniLock。 |
 | Pay with Bitcoin 网页 | 作品订单、收款请求、钱包核对、回执、取回、互换恢复和独立练习场回放 |
 | 切换网络 | Testnet3、Testnet4、Mainnet 分别[配置清单与节点](tools/deliver/README.zh-CN.md)，均未登记 Pay 部署 |
 | 代交工具 | [按网络配置构造、提交、监看并查询回执](tools/deliver/README.zh-CN.md) |
@@ -128,8 +133,8 @@ docs/                       订单条款、交易结构、付款前检查
 
 ## 依赖
 
-- [准备脚本](scripts/dependencies.sh)固定了贡献 fork 中的 [Rust 验证库和向量](https://github.com/Chengxing-Alter-Ego/ckb-bitcoin-spv/tree/fd8ba4257020306c6bae466b0748bd1e42325de0/verification)及 [CCC Bitcoin 包](https://github.com/Chengxing-Alter-Ego/ccc/tree/28fac9297c862645996d7db9d7d90fe388b0c49a/packages/bitcoin)，构建前逐字节比对两份 BTCC 测试向量。
-- Spore 合约和 OmniLock，都已部署在 CKB 上。
+- [准备脚本](scripts/dependencies.sh)固定了[Rust 验证库和向量](https://github.com/Chengxing-Alter-Ego/ckb-bitcoin-spv/tree/c1f8f3185f5842dc5566f1bb5cb054ff74c17ad0/verification)及 [CCC Bitcoin 包](https://github.com/Chengxing-Alter-Ego/ccc/tree/8e1cf6204a2ceac4396adadbf97dad34a8e6eff1/packages/bitcoin)，构建前逐字节比对两份 BTCC 测试向量。
+- 作品订单使用 Spore 合约。同钥核验和公开预签卖单使用 Bitcoin OmniLock。
 - CKB 上已部署的 SPV 实例，和它的取证服务。哈希锁不需要它。
 
 ## 许可证
